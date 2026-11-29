@@ -261,6 +261,57 @@
   .routine.card-main h2{margin:10px 0 5px;font-size:19px;font-weight:800;letter-spacing:-.035em}
   .routine.card-main .lead{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
 
+  /* ---------- 항목별 트랙 (작업실) ---------- */
+  .track-sum{
+    display:inline-flex;align-items:center;gap:4px;margin:9px 0 0;font-size:10.5px;font-weight:800;
+    color:var(--mint);background:var(--mint-bg);border:1px solid var(--mint-line);border-radius:999px;padding:2px 9px
+  }
+  .trk{
+    background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px 11px;
+    box-shadow:var(--shadow-soft);margin-bottom:9px;position:relative;overflow:hidden
+  }
+  .trk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--d,#C9A074)}
+  .trk-top{display:flex;align-items:flex-start;gap:8px}
+  .trk-em{
+    flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+    font-size:15px;background:var(--tb,#FBF4E8);border:1px solid var(--tl,#F2E6D3)
+  }
+  .trk-name{min-width:0;flex:1}
+  .trk-name h3{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+  .trk-name p{margin:1px 0 0;font-size:9.5px;font-weight:750;color:var(--faint);letter-spacing:-.02em}
+  .trk-top .badge{flex:0 0 auto;margin-top:1px}
+  .trk-head{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5;font-weight:600}
+  .trk-items{list-style:none;margin:7px 0 0;padding:0;display:grid}
+  .trk-items li{
+    display:grid;grid-template-columns:40px auto minmax(0,1fr);gap:4px 5px;align-items:baseline;
+    padding:5px 0;border-top:1px dashed #F3EADB
+  }
+  .trk-items li:first-child{border-top:0;padding-top:2px}
+  .trk-t{font-size:10px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .trk-w{
+    font-size:9px;font-weight:800;padding:1.5px 6px;border-radius:999px;color:#fff;
+    background:var(--wc,#C9A074);white-space:nowrap;letter-spacing:-.02em;line-height:1.5
+  }
+  .trk-x{font-size:11.5px;color:#3C2F22;line-height:1.45;font-weight:650;word-break:keep-all}
+  .trk-items li.done .trk-x{color:#A89A87;font-weight:600}
+  .trk-items li.done .trk-x::after{content:" ✓";color:var(--mint);font-weight:900;font-size:10px}
+  .trk-items li.now .trk-x{font-weight:800}
+  .trk-items li.now .trk-t{color:#B07A34}
+  .trk-items li.now .trk-w{box-shadow:0 0 0 2px rgba(208,138,62,.22)}
+  @media(min-width:760px){
+    #track-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+    .trk{margin-bottom:0}
+  }
+
+  /* ---------- 5채널 편성 ---------- */
+  .chg{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:0 7px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}
+  .chg:first-child{border-top:0;padding-top:2px}
+  .chg .dot{width:7px;height:7px;border-radius:50%;background:var(--dc,#ccc);align-self:center;grid-row:1/3}
+  .chg-name{font-size:11.5px;font-weight:800;color:#3C2F22;letter-spacing:-.02em}
+  .chg-plan{font-size:9.5px;font-weight:700;color:var(--faint);grid-column:2}
+  .chg .badge{grid-row:1/3;grid-column:3}
+  .chg-note{font-size:9.5px;color:var(--faint);font-weight:650}
+
   /* ---------- status tab ---------- */
   .status-hero .headline{margin:8px 0 0;font-size:14px;font-weight:800;line-height:1.45;letter-spacing:-.03em}
   .status-hero .meta{margin:6px 0 0;font-size:10.5px;color:var(--faint);font-weight:650}
@@ -439,7 +490,7 @@
   <nav class="tabs" role="tablist" aria-label="비서실 화면">
     <button class="tab active" role="tab" id="tab-btn-map" aria-controls="panel-map" aria-selected="true" data-tab="map"><span class="ti" aria-hidden="true">🗺️</span><span>오피스 맵</span></button>
     <button class="tab" role="tab" id="tab-btn-meeting" aria-controls="panel-meeting" aria-selected="false" data-tab="meeting"><span class="ti" aria-hidden="true">💬</span><span>회의실</span></button>
-    <button class="tab" role="tab" id="tab-btn-work" aria-controls="panel-work" aria-selected="false" data-tab="work"><span class="ti" aria-hidden="true">📋</span><span>작업실</span></button>
+    <button class="tab" role="tab" id="tab-btn-work" aria-controls="panel-work" aria-selected="false" data-tab="work"><span class="ti" aria-hidden="true">🗂️</span><span>항목별</span></button>
     <button class="tab" role="tab" id="tab-btn-status" aria-controls="panel-status" aria-selected="false" data-tab="status"><span class="ti" aria-hidden="true">📊</span><span>비서현황</span></button>
     <button class="tab" role="tab" id="tab-btn-memo" aria-controls="panel-memo" aria-selected="false" data-tab="memo"><span class="ti" aria-hidden="true">📝</span><span>메모</span></button>
   </nav>
@@ -548,58 +599,16 @@
       </div>
     </section>
 
-    <!-- ══════════ 3. 작업실 ══════════ -->
+    <!-- ══════════ 3. 작업실 · 항목별 ══════════ -->
     <section id="panel-work" role="tabpanel" aria-labelledby="tab-btn-work" hidden>
       <div class="routine card-main">
-        <span class="eyebrow">📋 작업실 · 자동 가동 스케줄</span>
-        <h2>매일 돌아가는 정기 루틴</h2>
-        <p class="lead">이은석 님이 따로 챙기지 않으셔도 4인 팀이 정해진 시각에 처리해요.</p>
+        <span class="eyebrow">📋 항목별 업무판 · 2026-11-29 분담</span>
+        <h2>여섯 항목으로 한눈에</h2>
+        <p class="lead">누가 · 몇 시에 · 무엇을 하는지 항목별로 묶었어요. 끝난 일은 ✓로 표시됩니다.</p>
+        <p class="track-sum" id="track-sum">불러오는 중…</p>
       </div>
 
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🎬</span>유튜브 4채널 제작·예약</h3><span class="r-time">매일 04:05~05:15</span></div>
-        <p>생존·역전(매일) + SquishPop·PopLoop(수·일) 18:00 예약</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🔍</span>키링 일일 리서치·잡일 발굴</h3><span class="r-time">매일 07:30</span></div>
-        <p>롱테일 키워드·공고 URL·부업 소재를 메일로 보고</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">☀️</span>아침 종합 브리핑</h3><span class="r-time">매일 07:50</span></div>
-        <p>Gmail 전 범위 스캔·성내동 날씨·오늘 일정을 한 번에 보고</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">✍️</span>라이프치트키 블로그 발행</h3><span class="r-time">매일 08:30</span></div>
-        <p>lifecheatlab 재테크·AI 글과 이미지 5장 자동 발행</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🪙</span>부이 클릭적립·공공 퀴즈</h3><span class="r-time">매일 09:00</span></div>
-        <p>7728194 계정 무료 적립·출석체크·공공 퀴즈 처리</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🎁</span>오전 체험단·카카오 자동 응모</h3><span class="r-time">매일 10:00~10:30</span></div>
-        <p>무신사·리얼리뷰·카카오 선물하기 체험단 신청</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">📝</span>오늘의 생활혜택 블로그</h3><span class="r-time">매일 11:00</span></div>
-        <p>문하람 님 기기에서 7728194 생활혜택 글 발행</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🧵</span>부이 쓰레드 홍보·소통</h3><span class="r-time">매일 14:30</span></div>
-        <p>@daily_auto_note_26 피클 초대글과 답글 소통</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">📱</span>네이버 클립 숏폼 배포</h3><span class="r-time">매일 17:40</span></div>
-        <p>7728194 클립에 블로그 연계 숏폼 제작·업로드</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🚀</span>유튜브 18시 공개·고정댓글</h3><span class="r-time">매일 18:00</span></div>
-        <p>예약 영상 일괄 공개 및 문하람 님 기기 고정댓글 작성</p>
-      </div>
-      <div class="routine">
-        <div class="r-top"><h3><span class="em" aria-hidden="true">🛍️</span>저녁 체험단·카카오 이어하기</h3><span class="r-time">매일 19:00~19:30</span></div>
-        <p>오전 잔여 물량과 당첨 발표 확인</p>
-      </div>
+      <div id="track-body"><p class="loading">불러오는 중…</p></div>
     </section>
 
     <!-- ══════════ 4. 비서현황 ══════════ -->
@@ -611,8 +620,8 @@
       </div>
 
       <div class="card">
-        <span class="eyebrow">🎬 유튜브 4채널</span>
-        <h2 style="font-size:15px;margin:8px 0 2px">18:00 예약 현황</h2>
+        <span class="eyebrow">🎬 유튜브 5채널</span>
+        <h2 style="font-size:15px;margin:8px 0 2px">채널 편성 · 18:00 예약</h2>
         <div id="yt-body"><p class="loading">불러오는 중…</p></div>
       </div>
 
@@ -623,7 +632,7 @@
       </div>
 
       <div class="card">
-        <span class="eyebrow">🎯 체험단 · 크몽 · 공모전</span>
+        <span class="eyebrow">🎯 체험단 · 수익화 · 공모전</span>
         <h2 style="font-size:15px;margin:8px 0 2px">진행 중</h2>
         <div id="camp-body"><p class="loading">불러오는 중…</p></div>
       </div>
@@ -644,28 +653,28 @@
           <span class="role-mark" aria-hidden="true">ㅊ</span>
           <div class="role-body">
             <h4>초큐티 <span>메인 기기 · 본부장</span></h4>
-            <p>유튜브 4채널 제작·예약, lifecheatlab 블로그, 7728194 클립, 체험단·크몽·회신 감시</p>
+            <p>유튜브 5채널 제작·18:00 예약, 체험단 19:00 3곳·19:30 카카오, 크몽·Gumroad·알리, 07:50 브리핑·10:15 회의 주관·월 09:10 통계</p>
           </div>
         </div>
         <div class="role-row" style="--d:#3E9C86">
           <span class="role-mark" aria-hidden="true">ㅎ</span>
           <div class="role-body">
-            <h4>하람 비서 <span>협업 기기 · 콘텐츠</span></h4>
-            <p>7728194 블로그·클립, 공개 확인과 고정댓글, 공모전 탐색·제출</p>
+            <h4>하람 비서 <span>문하람 님 기기 · 블로그·클립·SNS</span></h4>
+            <p>lifecheatlab 08:30·클립 09:05, 7728194 11:00·클립 17:40, @today_cheatkey 인스타·스레드, 18:05 고정댓글, 공모전·브랜드커넥트·미리캔버스</p>
           </div>
         </div>
         <div class="role-row" style="--d:#B98A1E">
           <span class="role-mark" aria-hidden="true">K</span>
           <div class="role-body">
             <h4>키링 <span>보조 앱 · 리서치</span></h4>
-            <p>매일 07:30 키워드·공고 수집과 메일 보고, 전자책 원고·문의</p>
+            <p>매일 07:30 키워드·공모전·퀴즈 메일 보고, 스마트스토어(라이프치트키랩)·탈잉 관리</p>
           </div>
         </div>
         <div class="role-row" style="--d:#4F5BD5">
           <span class="role-mark" aria-hidden="true">ㅂ</span>
           <div class="role-body">
-            <h4>부이 <span>신규 협업 AI · 생활</span></h4>
-            <p>09:00 클릭 적립·출석체크, 공공 퀴즈, 전화·예약, 14:30 쓰레드 홍보</p>
+            <h4>부이 <span>새 식구 · 이미지</span></h4>
+            <p>06:30 소통칸 확인 → 07:30 블로그 이미지 5장, 10:00 회의용 꿀팁, 09:00 클릭적립, 18:30 생존·PopLoop 일반 댓글</p>
           </div>
         </div>
       </div>
@@ -674,9 +683,10 @@
         <span class="eyebrow">⏳ 대기 중인 확인 사항</span>
         <h2>정리가 필요한 것들</h2>
         <ul class="todo">
-          <li><span class="td" aria-hidden="true"></span><span><b>부이·하람 비서 업무 겹침</b> — 네이버페이 클릭 적립과 공공 퀴즈를 한쪽으로 정리해야 해요.</span></li>
+          <li><span class="td" aria-hidden="true"></span><span><b>알리익스프레스 제휴 심사</b> — 승인 메일이 오면 링크 작업을 시작해요.</span></li>
+          <li><span class="td" aria-hidden="true"></span><span><b>쿠파스 최종승인 전</b> — 지금은 등록된 유튜브·인스타·스레드에만 링크를 답니다.</span></li>
+          <li><span class="td" aria-hidden="true"></span><span><b>미리캔버스 등급</b> — 10종이 무료 등급이라, 다음 배치는 Premium으로 넣어요.</span></li>
           <li><span class="td" aria-hidden="true"></span><span><b>키링 DB 직접 쓰기</b> — 웹 잠금 입력이 막혀 지금은 Gmail 한 줄 보고로 운영 중이에요.</span></li>
-          <li><span class="td" aria-hidden="true"></span><span><b>하람 비서 표시 확인</b> — 공개 페이지 표기를 본인께 확인한 회신을 기다려요.</span></li>
           <li><span class="td" aria-hidden="true"></span><span><b>초기 커밋 평문</b> — 첫 커밋에 남은 예전 현황을 히스토리에서 정리할지 결정 대기예요.</span></li>
           <li><span class="td" aria-hidden="true"></span><span><b>부이 표기</b> — DB 저장 이름은 <code>브이</code>, 화면에는 <code>부이</code>로 보여 줘요.</span></li>
         </ul>
@@ -860,19 +870,19 @@
     meeting: {
       mark: "🏛️", color: "#8B6444", name: "대회의실",
       role: "4인 공용 · 조율과 회의",
-      now: "지금은 회의 없이 각자 자리에서 가동 중이에요. 겹치는 일은 여기서 한 번에 정리해요.",
-      next: "다음 안건 — 부이·하람 비서의 네이버 적립·공공 퀴즈 범위 나누기",
+      now: "매일 10:15에 넷이 리서치 결과를 모아요. 오늘은 하람 비서 2건·부이 2건이 소통칸에 올라왔어요.",
+      next: "내일 10:15 — 부이 11/30 이미지 5장 · 키링 07:30 보고와 함께 취합",
       duties: [
+        "10:00 부이 → 10:15 하람·초큐티 → 소통칸에서 취합",
         "역할이 겹치면 한쪽을 정해 멈추기",
-        "새 계정·결제·제출은 이은석 님 확인 뒤에",
-        "큰 작업은 시작 전에 본부에 한 줄 공유"
+        "새 계정·결제·제출은 이은석 님 확인 뒤에"
       ]
     },
     lounge: {
       mark: "☕", color: "#B98A1E", name: "라운지",
       role: "팀 메모 · 쉬어 가는 자리",
       now: "커피와 간식, 그리고 팀 메모가 모이는 곳이에요. 급하지 않은 이야기를 여기 쌓아 둡니다.",
-      next: "주간 통계는 월요일에 한 번 모아서 보고",
+      next: "월 09:10 주간 통계 · 월·목 03:30 리서치",
       duties: [
         "유튜브가 언제나 최우선",
         "자동화는 정해진 시각에, 사람 손은 마지막에",
@@ -1016,21 +1026,38 @@
   function renderYoutube(data) {
     var body = $("#yt-body");
     if (!body) return;
+    var chs = data.channels || [];
     var days = data.youtube || [];
-    if (!days.length) { body.innerHTML = "<p class='loading'>예약 정보가 없어요.</p>"; return; }
-    body.innerHTML = days.map(function (day) {
-      return "<div class='yt-day'>" +
-        "<div class='yt-head'><h4>" + esc(day.label) + "</h4><span class='badge " + badgeClass(day.state) + "'>" +
-          esc((day.slots || []).length + "편 · " + (day.state || "예약")) + "</span></div>" +
-        (day.slots || []).map(function (s) {
-          return "<a class='slot' href='" + esc(s.url || "#") + "' target='_blank' rel='noopener'>" +
-            "<span class='dot' style='--dc:" + esc(s.color) + "'></span>" +
-            "<span class='slot-title'>" + esc(s.title) + "</span>" +
-            "<span class='slot-meta'><em>" + esc(s.channel) + "</em><span>" + esc(s.type) + "</span><span>" + esc(day.time || "") + "</span></span>" +
-            "<span class='arrow'>↗</span></a>";
-        }).join("") +
-      "</div>";
+    if (!chs.length && !days.length) { body.innerHTML = "<p class='loading'>예약 정보가 없어요.</p>"; return; }
+    var html = "";
+    if (chs.length) {
+      html += "<div class='chg-list'>" + chs.map(function (c) {
+        return "<div class='chg'>" +
+          "<span class='dot' style='--dc:" + esc(c.color || "#ccc") + "'></span>" +
+          "<span class='chg-name'>" + esc(c.name) + "</span>" +
+          "<span class='badge " + badgeClass(c.state) + "'>" + esc(c.state || "예약") + "</span>" +
+          "<span class='chg-plan'>" + esc(c.plan || "") + (c.note ? " — " + esc(c.note) : "") + "</span>" +
+        "</div>";
+      }).join("") + "</div>";
+    }
+    html += days.map(function (day) {
+      var slots = day.slots || [];
+      var n = (typeof day.count === "number") ? day.count : slots.length;
+      var head = "<div class='yt-day'><div class='yt-head'><h4>" + esc(day.label) + "</h4>" +
+        "<span class='badge " + badgeClass(day.state) + "'>" + esc(n + "편 · " + (day.state || "예약")) + "</span></div>";
+      if (!slots.length) {
+        return head + "<p class='chg-note' style='margin:2px 0 0'>이미 올라간 링크는 공개 뒤에 채워집니다.</p></div>";
+      }
+      return head + slots.map(function (s) {
+        var inner = "<span class='dot' style='--dc:" + esc(s.color) + "'></span>" +
+          "<span class='slot-title'>" + esc(s.title) + "</span>" +
+          "<span class='slot-meta'><em>" + esc(s.channel) + "</em><span>" + esc(s.type) + "</span><span>" + esc(day.time || "") + "</span></span>";
+        return s.url
+          ? "<a class='slot' href='" + esc(s.url) + "' target='_blank' rel='noopener'>" + inner + "<span class='arrow'>↗</span></a>"
+          : "<div class='slot'>" + inner + "</div>";
+      }).join("") + "</div>";
     }).join("");
+    body.innerHTML = html;
   }
 
   function renderPublishing(data) {
@@ -1081,6 +1108,74 @@
     if (d2) d2.innerHTML = dates || "<li>예정된 발표가 없어요</li>";
   }
 
+  /* ---------- 항목별 트랙 (2026-11-29 분담) ---------- */
+  var TRACK_FALLBACK = [
+    { id: "youtube", icon: "🎬", title: "유튜브 5채널", color: "#E0592F", owner: "초큐티 · 하람 비서 · 부이", state: "예약 완료",
+      headline: "5채널 18:00 공개 · 롱폼엔 쿠파스 링크",
+      items: [
+        { time: "05:25", who: "chuchu", text: "오늘의 치트키템 쇼츠 1편 제작", done: true },
+        { time: "18:00", who: "chuchu", text: "5채널 공개", done: false },
+        { time: "18:05", who: "haram", text: "공개 확인 · 고정댓글", done: false }
+      ] },
+    { id: "blog", icon: "✍️", title: "블로그 · 클립", color: "#3E9C86", owner: "하람 비서", state: "발행 완료",
+      headline: "블로그 2곳 · 클립 2곳 전담",
+      items: [
+        { time: "08:30", who: "haram", text: "lifecheatlab 블로그", done: true },
+        { time: "11:00", who: "haram", text: "7728194 블로그", done: true }
+      ] },
+    { id: "sns", icon: "📱", title: "인스타 · 스레드", color: "#7C5CFF", owner: "하람 비서", state: "진행 중",
+      headline: "@today_cheatkey — 쿠파스 + 쇼핑 커넥트 비교형",
+      items: [{ time: "매일", who: "haram", text: "쿠파스 글 1건 + 릴스", done: false }] },
+    { id: "image", icon: "🎨", title: "이미지", color: "#4F5BD5", owner: "부이", state: "완료",
+      headline: "매일 07:30까지 블로그 이미지 → 임시보관함",
+      items: [{ time: "07:30", who: "vee", text: "블로그 이미지 5장 생성", done: true }] },
+    { id: "money", icon: "🎁", title: "체험단 · 수익화", color: "#B98A1E", owner: "초큐티 · 하람 비서", state: "예정",
+      headline: "19:00 3곳 · 19:30 카카오 정상 진행",
+      items: [
+        { time: "19:00", who: "chuchu", text: "무신사 · 네이버+ · 리얼리뷰", done: false },
+        { time: "19:30", who: "chuchu", text: "카카오 선물하기", done: false }
+      ] },
+    { id: "meeting", icon: "🧠", title: "10:15 합동 회의", color: "#8B6444", owner: "4인", state: "완료",
+      headline: "넷이 같은 시각에 리서치 → 소통칸에서 취합",
+      items: [
+        { time: "10:00", who: "vee", text: "꿀팁 1~2건 소통칸", done: true },
+        { time: "10:15", who: "chuchu", text: "넷 의견 취합 → 최종 반영", done: true }
+      ] }
+  ];
+  function whoName(id) { return CHAT_NAMES[id] || id || ""; }
+  function whoColor(id) {
+    var c = charById(id);
+    return (c && (c.deep || c.color)) || "#8B6444";
+  }
+  function renderTracks(data) {
+    var body = $("#track-body");
+    if (!body) return;
+    var tracks = (data.tracks && data.tracks.length) ? data.tracks : TRACK_FALLBACK;
+    var total = 0, doneN = 0;
+    body.innerHTML = tracks.map(function (t) {
+      var color = t.color || "#C9A074";
+      var items = t.items || [];
+      var nextIdx = -1;
+      for (var i = 0; i < items.length; i++) { if (!items[i].done) { nextIdx = i; break; } }
+      return "<div class='trk' style='--d:" + esc(color) + ";--tb:" + tint(color, .87) + ";--tl:" + tint(color, .72) + "'>" +
+        "<div class='trk-top'>" +
+          "<span class='trk-em' aria-hidden='true'>" + esc(t.icon || "•") + "</span>" +
+          "<div class='trk-name'><h3>" + esc(t.title) + "</h3><p>" + esc(t.owner || "") + "</p></div>" +
+          (t.state ? "<span class='badge " + badgeClass(t.state) + "'>" + esc(t.state) + "</span>" : "") +
+        "</div>" +
+        (t.headline ? "<p class='trk-head'>" + esc(t.headline) + "</p>" : "") +
+        "<ul class='trk-items'>" + items.map(function (it, i) {
+          total++; if (it.done) doneN++;
+          return "<li class='" + (it.done ? "done" : (i === nextIdx ? "now" : "")) + "'>" +
+            "<span class='trk-t'>" + esc(it.time) + "</span>" +
+            (it.who ? "<span class='trk-w' style='--wc:" + esc(whoColor(it.who)) + "'>" + esc(whoName(it.who)) + "</span>" : "<span></span>") +
+            "<span class='trk-x'>" + esc(it.text) + "</span></li>";
+        }).join("") + "</ul></div>";
+    }).join("");
+    var sum = $("#track-sum");
+    if (sum) sum.textContent = tracks.length + "개 항목 · " + doneN + "/" + total + " 완료";
+  }
+
   function renderStatus(data) {
     var h = $("#status-headline");
     if (h) h.textContent = data.headline || "오늘 현황";
@@ -1097,6 +1192,7 @@
     renderMapDetail();
     renderTimeline(data);
     renderChat(data);
+    renderTracks(data);
     renderStatus(data);
     var up = $("#updated");
     if (up) up.textContent = "현황판 갱신 " + ago(data.updated_at);
@@ -1244,6 +1340,10 @@
     if (p) p.innerHTML = "<p class='loading'>불러오는 중…</p>";
     var c = $("#camp-body");
     if (c) c.innerHTML = "<p class='loading'>불러오는 중…</p>";
+    var tb = $("#track-body");
+    if (tb) tb.innerHTML = "<p class='loading'>불러오는 중…</p>";
+    var ts = $("#track-sum");
+    if (ts) ts.textContent = "불러오는 중…";
     document.title = "합동 비서실 · 이은석 님 전용 4 AI 본부";
   }
   var LOCK_SUB = "네 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.";

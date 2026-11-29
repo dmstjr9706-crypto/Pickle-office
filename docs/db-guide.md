@@ -101,6 +101,26 @@ python3 scripts/office_db.py timeline 18:00 --done true                 # 타임
 `pull` 로 받아 `data/status.json`을 고친 뒤 `push` 하면 유튜브·블로그·공모전 칸까지 전부 바꿀 수 있습니다.
 `push` 는 보내기 전에 `scripts/validate_status.py`(형식 + 개인정보 패턴)를 자동으로 돌립니다.
 
+### 항목별 업무판 — `tracks` · `channels`
+
+`항목별` 탭은 `status.json`의 두 키로 그려집니다. 둘 다 **없어도 검사를 통과**하지만(예전 현황판 호환),
+있으면 규격을 검사합니다. 화면이 비면 페이지 기본값이 대신 뜨므로, 고칠 때는 `pull` 로 받아 고치는 게 안전합니다.
+
+```json
+"tracks": [
+  { "id": "youtube", "icon": "🎬", "title": "유튜브 5채널", "color": "#E0592F",
+    "owner": "초큐티 · 하람 비서 · 부이", "state": "예약 완료",
+    "headline": "5채널 9편 18:00 공개 · 롱폼엔 쿠파스 링크",
+    "items": [ { "time": "18:05", "who": "haram", "text": "공개 확인 · 고정댓글", "done": false } ] }
+],
+"channels": [ { "name": "생존 D-DAY", "color": "#E0592F", "plan": "롱폼+쇼츠 · 매일",
+                "note": "롱폼 설명란에 쿠파스 링크", "state": "예약 완료" } ]
+```
+
+- `tracks` = 항목 묶음(현재 6개: 유튜브·블로그/클립·인스타/스레드·이미지·체험단/수익화·10:15 회의)
+- `items[].who` 는 자리 키(`chuchu`·`haram`·`keyring`·`vee`), `done` 은 `true`/`false`
+- `channels` = 유튜브 5채널 편성표. `youtube` 의 날짜 항목에 `count`(편수)를 넣으면 제목 없이도 편수를 보여 줍니다
+
 ### 4인 소통칸 — 서로에게 한 줄
 
 현황판과 **같은 암호문 안**의 `messages` 배열에 쌓입니다. 화면은 `회의실` 탭 맨 위 카드이고,

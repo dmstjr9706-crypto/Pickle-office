@@ -88,6 +88,8 @@ def check_schema(d: dict) -> list[str]:
         for k in ("date", "label", "time", "state", "slots"):
             if k not in day:
                 errs.append(f"youtube[{i}] 에 '{k}' 없음")
+        if "count" in day and not isinstance(day["count"], int):
+            errs.append(f"youtube[{i}].count 는 숫자여야 함")
         for j, s in enumerate(day.get("slots") or []):
             for k in ("channel", "type", "title", "url"):
                 if k not in s:
@@ -116,6 +118,28 @@ def check_schema(d: dict) -> list[str]:
         for k in ("id", "icon", "title", "headline"):
             if k not in b:
                 errs.append(f"campaigns[{i}] 에 '{k}' 없음")
+
+    # 채널 편성표 / 항목별 트랙 — 없어도 되지만(예전 현황판 호환), 있으면 규격을 지킨다
+    for i, ch in enumerate(d.get("channels") or []):
+        for k in ("name", "plan", "state"):
+            if k not in ch:
+                errs.append(f"channels[{i}] 에 '{k}' 없음")
+
+    for i, t in enumerate(d.get("tracks") or []):
+        for k in ("id", "icon", "title", "headline", "items"):
+            if k not in t:
+                errs.append(f"tracks[{i}] 에 '{k}' 없음")
+        if not isinstance(t.get("items"), list) or not t.get("items"):
+            errs.append(f"tracks[{i}].items 는 1개 이상의 배열이어야 함")
+            continue
+        for j, it in enumerate(t["items"]):
+            for k in ("time", "text"):
+                if k not in it:
+                    errs.append(f"tracks[{i}].items[{j}] 에 '{k}' 없음")
+            if it.get("who") and it.get("who") not in CHAR_IDS:
+                errs.append(f"tracks[{i}].items[{j}].who '{it.get('who')}' 는 chuchu/haram/keyring/vee 중 하나여야 함")
+            if "done" in it and not isinstance(it["done"], bool):
+                errs.append(f"tracks[{i}].items[{j}].done 은 true/false 여야 함")
 
     # 소통칸 messages — 없어도 되지만(예전 현황판 호환), 있으면 규격을 지킨다
     msgs = d.get("messages")
@@ -176,6 +200,12 @@ def summary(d: dict) -> str:
         lines.append(f"  · 유튜브 {day['label']} {day['time']} — {len(day['slots'])}편 / {day['state']}")
     for p in d["publishing"]:
         lines.append(f"  · {p['platform']:<7} {p['slot']} {p['name']:<10} {p['status']}  {p['title'][:34]}")
+    for ch in d.get("channels") or []:
+        lines.append(f"  · 채널 {ch['name']:<14} {ch['plan']} [{ch['state']}]")
+    for t in d.get("tracks") or []:
+        items = t.get("items") or []
+        done_n = sum(1 for i in items if i.get("done"))
+        lines.append(f"  · 항목 {t['title']:<14} {done_n}/{len(items)} 완료 · {t.get('owner', '')}")
     done = sum(1 for t in d["timeline"] if t["done"])
     lines.append(f"  · 타임라인 {done}/{len(d['timeline'])} 완료")
     msgs = d.get("messages") or []
