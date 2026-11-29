@@ -21,7 +21,7 @@ docs/db-guide.md             실시간 DB 구조 · 네 곳이 쓰는 방법 · 
 docs/rtdb-rules.json         배포된 Firebase RTDB 규칙 (참고용 사본)
 scripts/validate_status.py   커밋 전 검사 (형식 + 개인정보 패턴)
 scripts/encrypt_status.py    평문 → 암호문 (PBKDF2-HMAC-SHA256 → AES-256-GCM)
-scripts/office_db.py         실시간 DB 동기화 (verify/get/pull/push/seat/presence/timeline/msg/msgs/chat-prune)
+scripts/office_db.py         실시간 DB 동기화 (verify/get/pull/push/seat/presence/timeline/msg/msgs/chat-prune/boss-key)
 scripts/set_status.py        캐릭터의 "지금" 한 줄만 빠르게 바꾸는 도우미
 ```
 

@@ -44,6 +44,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import hashlib
 import json
 import mimetypes
 import os
@@ -693,6 +694,26 @@ def cmd_msgs(args) -> int:
     return 0
 
 
+def cmd_boss_key(args) -> int:
+    """대표 계정(office-boss@pickle-office.app)의 비밀번호 값을 계산해 보여 준다.
+
+    페이지는 저장소에 비밀번호를 두지 않고, 잠금 열쇠에서 이 값을 그때그때 만들어 Firebase 에
+    로그인한다. 잠금 비밀번호를 바꾸면 값도 바뀌므로, 그때 Firebase 콘솔에서 이 값으로 바꿔 준다.
+    """
+    cfg = config()
+    pw = office_password()
+    meta = db(cfg, "office/status")
+    if not valid_meta(meta):
+        die("DB에 현황이 없습니다.", 1)
+    key = E.derive_key(pw, E.b64d(meta["salt"]), int(meta.get("iterations") or E.ITERATIONS))
+    val = base64.b64encode(
+        hashlib.sha256(("pickle-office-boss-v1|" + base64.b64encode(key).decode()).encode()).digest()
+    ).decode()
+    print(val)
+    print("· Firebase 콘솔 → Authentication → office-boss@pickle-office.app → 비밀번호 재설정에 이 값을 넣으세요.")
+    return 0
+
+
 def cmd_chat_prune(args) -> int:
     """대화방(office/chat)을 최근 N개만 남기고 지운다 (첨부 office/catt 포함)."""
     cfg = config()
@@ -770,6 +791,8 @@ def main() -> int:
     p.add_argument("--save-attachments", default="", metavar="DIR",
                    help="첨부(사진·파일)를 이 폴더에 저장한다")
     p.set_defaults(func=cmd_msgs)
+
+    sub.add_parser("boss-key", help="대표 계정 비밀번호 값 계산(잠금 비밀번호를 바꿨을 때만)").set_defaults(func=cmd_boss_key)
 
     p = sub.add_parser("chat-prune", help="브라우저 대화방을 최근 N개만 남기고 정리")
     p.add_argument("--keep", default=CHAT_KEEP, type=int, help=f"보관 개수 (기본 {CHAT_KEEP})")

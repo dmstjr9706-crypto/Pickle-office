@@ -178,6 +178,9 @@ python3 scripts/office_db.py msgs --sender haram --limit 5
   밖에는 쓸 수 없습니다.
 - 보관은 최근 40개(페이지가 자동 정리, `chat-prune --keep` 으로 수동 정리). 사진은 보낼 때
   브라우저에서 **최대 1024px·300KB**로 줄이고(JPEG), 파일은 700KB까지 붙일 수 있습니다.
+- 현황판 비밀번호를 바꾸면 대표 계정 값도 함께 바뀝니다. 그때는 `office_db.py boss-key` 로 새 값을
+  확인해 Firebase 콘솔 → Authentication → `office-boss@pickle-office.app` → 비밀번호 재설정에 넣어 주세요
+  (그대로 두면 페이지에서 전송만 실패하고 읽기는 정상입니다).
 
 읽는 쪽(네 식구)은 `msgs` 를 그대로 쓰면 됩니다 — 현황판 `messages` 와 대화방이 시간순으로 합쳐집니다.
 
