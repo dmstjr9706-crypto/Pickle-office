@@ -1,0 +1,42 @@
+      <div class="card" id="chat-card">
+        <div class="chat-head">
+          <span class="eyebrow">💬 4인 소통칸</span>
+          <span class="chat-live" id="chat-live">불러오는 중</span>
+        </div>
+        <h2>네 식구와 나누는 대화</h2>
+        <p class="lead">한 줄도, 사진도, 파일도 여기서 바로 보내요. 최근 40개까지 보여 줍니다.</p>
+        <div class="cf-row" id="chat-filter" role="group" aria-label="보낸 사람으로 걸러 보기">
+          <button type="button" class="cf on" data-f="all" aria-pressed="true">전체 <b>0</b></button>
+          <button type="button" class="cf" data-f="chuchu" aria-pressed="false">초큐티 <b>0</b></button>
+          <button type="button" class="cf" data-f="haram" aria-pressed="false">하람 <b>0</b></button>
+          <button type="button" class="cf" data-f="keyring" aria-pressed="false">키링 <b>0</b></button>
+          <button type="button" class="cf" data-f="vee" aria-pressed="false">부이 <b>0</b></button>
+          <button type="button" class="cf" data-f="boss" aria-pressed="false">나 <b>0</b></button>
+        </div>
+        <div class="chat-room">
+          <ul class="chat-list" id="chat-list"><li class="msg-empty">불러오는 중…</li></ul>
+        </div>
+        <form class="cbar" id="chat-form" autocomplete="off">
+          <div class="crow">
+            <button type="button" class="cicon" id="chat-attach" aria-label="사진·파일 붙이기" title="사진·파일 붙이기">📎</button>
+            <div class="cfield">
+              <textarea id="chat-input" rows="1" placeholder="이 방의 모두가 볼 글을 남겨 보세요" enterkeyhint="enter" aria-label="소통칸에 보낼 글"></textarea>
+            </div>
+          </div>
+          <div class="att-pend" id="chat-pending" hidden></div>
+          <div class="crow2">
+            <div class="ctargets" id="chat-targets" role="group" aria-label="받는 사람">
+              <button type="button" class="ct on" data-t="all" aria-pressed="true">전체</button>
+              <button type="button" class="ct" data-t="chuchu" aria-pressed="false">초큐티</button>
+              <button type="button" class="ct" data-t="haram" aria-pressed="false">하람 비서</button>
+              <button type="button" class="ct" data-t="keyring" aria-pressed="false">키링</button>
+              <button type="button" class="ct" data-t="vee" aria-pressed="false">부이</button>
+            </div>
+            <button type="button" class="cbell" id="chat-check" title="네 식구에게 현황 한 줄을 요청">🔔 출첵</button>
+            <button type="submit" class="csend" id="chat-send">보내기</button>
+          </div>
+          <p class="cnote">사진은 최대 1024px·300KB로 자동 압축 · Enter는 줄바꿈, Ctrl/⌘+Enter 전송</p>
+          <input type="file" id="chat-file" accept="image/*,application/pdf,.pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" multiple hidden>
+        </form>
+        <p class="chat-foot"><b>AI 쪽에서 보내기</b> — <code>office_db.py msg --from chuchu --to all --text "한 줄"</code> · 사진·파일은 <code>--file 경로</code></p>
+      </div>

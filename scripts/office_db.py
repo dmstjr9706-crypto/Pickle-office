@@ -39,6 +39,7 @@ import argparse
 import base64
 import datetime as dt
 import json
+import mimetypes
 import os
 import pathlib
 import re
@@ -65,13 +66,22 @@ LOCAL_ENC = ROOT / "data" / "status.enc.json"
 VALIDATE = HERE / "validate_status.py"
 
 SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이"}
+PEOPLE = dict(SEATS, boss="이은석 님")   # 대표(이은석 님) 직접 발신 포함
 KST = dt.timezone(dt.timedelta(hours=9))
 
 # ── 4인 소통칸 규격 ─────────────────────────────────────────────────────────
-MSG_FROM = ("chuchu", "haram", "keyring", "vee")
+MSG_FROM = ("chuchu", "haram", "keyring", "vee", "boss")
 MSG_TO = MSG_FROM + ("all",)
-MSG_MAX = 60          # 암호문이 커지지 않게 최근 60개만 보관
+MSG_MAX = 60          # 상태 암호문이 커지지 않게 최근 60개만 보관
 MSG_TEXT_LIMIT = 400  # 한 줄 길이 상한
+CHAT_KEEP = 40        # 브라우저 대화방(office/chat) 보관 개수
+
+# 첨부(사진·파일) — 암호문 안에 base64로 들어간다
+ATT_KINDS = ("image", "file")
+ATT_MAX = 3
+ATT_MAX_BYTES = 800 * 1024
+ATT_TOTAL_BYTES = 1600 * 1024
+ATT_WARN_BYTES = 300 * 1024
 
 
 # ── 설정 ────────────────────────────────────────────────────────────────────
@@ -262,7 +272,7 @@ def now_iso() -> str:
 
 # ── 소통칸 도우미 ───────────────────────────────────────────────────────────
 def msg_people(mid: str) -> str:
-    return "전체" if mid == "all" else SEATS.get(mid, mid)
+    return "전체" if mid == "all" else PEOPLE.get(mid, mid)
 
 
 def msg_when(iso) -> str:
@@ -276,8 +286,24 @@ def msg_when(iso) -> str:
         return str(iso)[:16]
 
 
+def att_note(m: dict) -> str:
+    atts = m.get("attachments") or []
+    if not atts:
+        return ""
+    imgs = sum(1 for a in atts if str(a.get("kind") or ("image" if str(a.get("type", "")).startswith("image/") else "file")) == "image")
+    files = len(atts) - imgs
+    bits = []
+    if imgs:
+        bits.append(f"사진 {imgs}장")
+    if files:
+        names = [str(a.get("name") or "파일") for a in atts if str(a.get("kind") or "") != "image"][:2]
+        bits.append(f"파일 {files}개" + (f"({', '.join(names)})" if names else ""))
+    return " [" + " · ".join(bits) + "]"
+
+
 def msg_line(m: dict) -> str:
-    return f"{msg_when(m.get('at'))} · {msg_people(str(m.get('from')))} → {msg_people(str(m.get('to')))} · {m.get('text','')}"
+    return (f"{msg_when(m.get('at'))} · {msg_people(str(m.get('from')))} → {msg_people(str(m.get('to')))} · "
+            f"{m.get('text','')}{att_note(m)}")
 
 
 def sort_messages(msgs) -> list:
@@ -471,16 +497,42 @@ def cmd_timeline(args) -> int:
     return 0
 
 
+def read_attachment(path: str) -> dict:
+    """파일 하나를 메시지 첨부 형식으로 (base64)."""
+    p = pathlib.Path(path).expanduser()
+    if not p.is_file():
+        die(f"첨부할 파일이 없습니다: {path}", 1)
+    raw = p.read_bytes()
+    if len(raw) > ATT_MAX_BYTES:
+        die(f"첨부는 한 개 {ATT_MAX_BYTES // 1024}KB까지입니다 ({p.name}: {len(raw) // 1024}KB).\n"
+            "  큰 사진은 브라우저 대화방에서 보내면 1024px·300KB로 자동 압축됩니다.", 1)
+    if len(raw) > ATT_WARN_BYTES:
+        print(f"· {p.name} {len(raw) // 1024}KB — 현황판 암호문이 커집니다(권장 300KB 이하).")
+    mime = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+    kind = "image" if mime.startswith("image/") else "file"
+    return {
+        "name": p.name, "type": mime, "kind": kind, "size": len(raw),
+        "data": base64.b64encode(raw).decode("ascii"),
+    }
+
+
 def cmd_msg(args) -> int:
-    """소통칸에 한 줄 남기기 — 현재 DB를 받아 messages 배열에만 더하고 바로 올린다."""
+    """소통칸에 한 줄(사진·파일 포함) 남기기 — 현재 DB를 받아 messages 배열에만 더하고 바로 올린다."""
     if args.sender not in MSG_FROM:
         die(f"보내는 사람은 {', '.join(MSG_FROM)} 중 하나입니다.", 1)
     to = (args.to or "all").strip()
     if to not in MSG_TO:
         die(f"받는 사람은 {', '.join(MSG_TO)} 중 하나입니다.", 1)
     text = clean_msg_text(args.text)
-    if not text:
-        die("보낼 내용이 비어 있습니다. --text 로 한 줄을 넣어 주세요.", 1)
+    files = list(args.file or [])
+    if len(files) > ATT_MAX:
+        die(f"첨부는 한 번에 {ATT_MAX}개까지입니다.", 1)
+    attachments = [read_attachment(f) for f in files]
+    total = sum(int(a["size"]) for a in attachments)
+    if total > ATT_TOTAL_BYTES:
+        die(f"첨부 합계가 {ATT_TOTAL_BYTES // 1024}KB를 넘습니다 ({total // 1024}KB).", 1)
+    if not text and not attachments:
+        die("보낼 내용이 비어 있습니다. --text 또는 --file 로 넣어 주세요.", 1)
     at = args.at or now_iso()
     try:
         parsed = dt.datetime.fromisoformat(at)
@@ -508,7 +560,10 @@ def cmd_msg(args) -> int:
 
     msgs = sort_messages(payload.get("messages"))
     mid = dt.datetime.now(KST).strftime("%Y%m%dT%H%M%S") + "-" + os.urandom(2).hex()
-    msgs.append({"id": mid, "at": at, "from": args.sender, "to": to, "text": text})
+    entry = {"id": mid, "at": at, "from": args.sender, "to": to, "text": text}
+    if attachments:
+        entry["attachments"] = attachments
+    msgs.append(entry)
     msgs = sort_messages(msgs)[-MSG_MAX:]
     payload["messages"] = msgs
 
@@ -516,13 +571,86 @@ def cmd_msg(args) -> int:
     db(cfg, "office/status", "PUT", meta, authed=True)
     write_local(payload, meta)
     heartbeat(cfg, args.sender)
-    audit(cfg, SEATS[args.sender], f"소통칸 → {msg_people(to)}: {text}"[:150])
-    print(f"✓ {SEATS[args.sender]} → {msg_people(to)}  ({msg_when(at)})")
-    print(f"  {text}")
+    audit(cfg, PEOPLE[args.sender], f"소통칸 → {msg_people(to)}: {text}"[:150])
+    print(f"✓ {PEOPLE[args.sender]} → {msg_people(to)}  ({msg_when(at)})")
+    print(f"  {text}{att_note(entry)}")
     print(f"  소통칸 전체 {len(msgs)}개 (최근 {MSG_MAX}개 보관)")
     print("  웹페이지 회의실 소통칸은 몇 초 안에 자동 반영됩니다.")
     print("  저장소(암호문)도 함께 맞추려면: ./scripts/publish.sh \"msg: …\"")
     return 0
+
+
+def _key_for(pw: str, salt_b64: str, iterations, cache: dict):
+    """salt 별로 열쇠를 한 번만 만든다 (PBKDF2 60만 회는 비싸다)."""
+    if salt_b64 not in cache:
+        cache[salt_b64] = E.derive_key(pw, E.b64d(salt_b64), int(iterations or E.ITERATIONS))
+    return cache[salt_b64]
+
+
+def chat_entries(cfg: dict, pw: str) -> list:
+    """브라우저 대화방(office/chat)의 메시지를 풀어서 돌려준다.
+
+    대표(이은석 님)가 페이지에서 직접 보낸 말이 여기에 쌓인다.
+    한 줄 메시지 하나가 암호문 하나이고, 사진·파일 본문은 office/catt 에 따로 있다.
+    """
+    node = db(cfg, "office/chat")
+    if not isinstance(node, dict):
+        return []
+    cache: dict = {}
+    out = []
+    for mid, env in node.items():
+        if not valid_meta(env):
+            continue
+        try:
+            key = _key_for(pw, env["salt"], env.get("iterations"), cache)
+            raw = AESGCM(key).decrypt(E.b64d(env["iv"]), E.b64d(env["ciphertext"]), None)
+            body = json.loads(raw.decode("utf-8"))
+        except Exception:
+            continue
+        out.append({
+            "id": mid,
+            "at": env.get("at"),
+            "from": str(env.get("from") or "boss"),
+            "to": str(env.get("to") or "all"),
+            "text": body.get("text") or "",
+            "attachments": body.get("attachments") or [],
+            "source": "chat",
+        })
+    return sort_messages(out)
+
+
+def all_messages(cfg: dict, pw: str, payload: dict) -> list:
+    """현황판 암호문의 messages + 브라우저 대화방 → 시간순 하나로."""
+    msgs = [dict(m, source="status") for m in sort_messages(payload.get("messages"))]
+    msgs += chat_entries(cfg, pw)
+    return sort_messages(msgs)
+
+
+def save_attachment(cfg: dict, pw: str, m: dict, a: dict, outdir: pathlib.Path) -> pathlib.Path | None:
+    """첨부 하나를 파일로 저장한다 (대화방 첨부는 office/catt 에서 받아 온다)."""
+    name = str(a.get("name") or "file")
+    data = a.get("data")
+    if not data and m.get("source") == "chat":
+        try:
+            env = db(cfg, f"office/catt/{m['id']}-{int(a.get('i') or 0)}")
+            if valid_meta(env):
+                key = _key_for(pw, env["salt"], env.get("iterations"), {})
+                raw = AESGCM(key).decrypt(E.b64d(env["iv"]), E.b64d(env["ciphertext"]), None)
+                obj = json.loads(raw.decode("utf-8"))
+                data = obj.get("data")
+                name = str(obj.get("name") or name)
+        except SystemExit:
+            return None
+    if not data:
+        return None
+    outdir.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^\w.\-가-힣]+", "_", name)[:80] or "file"
+    path = outdir / f"{m['id'][-6:]}-{safe}"
+    try:
+        path.write_bytes(base64.b64decode(data))
+    except Exception:
+        return None
+    return path
 
 
 def cmd_msgs(args) -> int:
@@ -532,7 +660,7 @@ def cmd_msgs(args) -> int:
     if not valid_meta(meta):
         die("DB에 현황이 없습니다.", 1)
     payload = decrypt(meta, pw)
-    msgs = sort_messages(payload.get("messages"))
+    msgs = all_messages(cfg, pw, payload)
     if args.sender:
         msgs = [m for m in msgs if m.get("from") == args.sender]
     if args.to:
@@ -541,9 +669,51 @@ def cmd_msgs(args) -> int:
         print("· 소통칸에 해당하는 메시지가 없습니다.")
         return 0
     limit = max(1, int(args.limit))
-    print(f"소통칸 {len(msgs)}개 중 최근 {min(limit, len(msgs))}개")
-    for m in msgs[-limit:]:
+    shown = msgs[-limit:]
+    print(f"소통칸 {len(msgs)}개(현황판 + 대화방) 중 최근 {len(shown)}개")
+    for m in shown:
         print("  " + msg_line(m))
+    if args.save_attachments:
+        out = pathlib.Path(args.save_attachments)
+        saved = []
+        for m in shown:
+            for a in (m.get("attachments") or []):
+                path = save_attachment(cfg, pw, m, a, out)
+                if path:
+                    saved.append(path)
+        print(f"· 첨부 {len(saved)}개 저장 → {out}" if saved else "· 저장할 첨부가 없습니다.")
+        for path in saved:
+            print(f"    {path}")
+    return 0
+
+
+def cmd_chat_prune(args) -> int:
+    """대화방(office/chat)을 최근 N개만 남기고 지운다 (첨부 office/catt 포함)."""
+    cfg = config()
+    keep = max(1, int(args.keep))
+    node = db(cfg, "office/chat") or {}
+    if not isinstance(node, dict) or not node:
+        print("· 대화방이 비어 있습니다.")
+        return 0
+    ids = sorted(node.keys(), key=lambda k: str((node.get(k) or {}).get("at") or ""))
+    drop = ids[: max(0, len(ids) - keep)]
+    if not drop:
+        print(f"· 대화방 {len(ids)}개 — 정리할 것이 없습니다(보관 {keep}개).")
+        return 0
+    for mid in drop:
+        db(cfg, f"office/chat/{mid}", "DELETE", authed=True)
+    keep_set = set(ids) - set(drop)
+    atts = db(cfg, "office/catt") or {}
+    if isinstance(atts, dict):
+        for key in list(atts.keys()):
+            mid = str(key).rsplit("-", 1)[0]
+            if mid in keep_set:
+                continue
+            try:
+                db(cfg, f"office/catt/{key}", "DELETE", authed=True)
+            except SystemExit:
+                pass
+    print(f"✓ 대화방 정리 — {len(drop)}개 지움, 최근 {min(keep, len(ids))}개 남김")
     return 0
 
 
@@ -582,7 +752,8 @@ def main() -> int:
     p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (4인 공용)")
     p.add_argument("--from", dest="sender", required=True, choices=list(MSG_FROM), help="보내는 자리")
     p.add_argument("--to", default="all", choices=list(MSG_TO), help="받는 자리 또는 all(전체)")
-    p.add_argument("--text", required=True, help="한 줄 내용 (최대 400자)")
+    p.add_argument("--text", default="", help="한 줄 내용 (최대 400자, 첨부만 보낼 땐 생략)")
+    p.add_argument("--file", action="append", default=[], help="붙일 사진·파일 경로 (최대 3개, 개당 800KB)")
     p.add_argument("--at", default="", help="시각 지정 (기본: 지금, ISO 8601)")
     p.set_defaults(func=cmd_msg)
 
@@ -590,7 +761,13 @@ def main() -> int:
     p.add_argument("--sender", "--from", dest="sender", choices=list(MSG_FROM), help="보낸 사람으로 거르기")
     p.add_argument("--to", choices=list(MSG_FROM), help="받는 사람으로 거르기 (all 포함)")
     p.add_argument("--limit", default=20, type=int, help="최근 N개 (기본 20)")
+    p.add_argument("--save-attachments", default="", metavar="DIR",
+                   help="첨부(사진·파일)를 이 폴더에 저장한다")
     p.set_defaults(func=cmd_msgs)
+
+    p = sub.add_parser("chat-prune", help="브라우저 대화방을 최근 N개만 남기고 정리")
+    p.add_argument("--keep", default=CHAT_KEEP, type=int, help=f"보관 개수 (기본 {CHAT_KEEP})")
+    p.set_defaults(func=cmd_chat_prune)
 
     args = ap.parse_args()
     return args.func(args)

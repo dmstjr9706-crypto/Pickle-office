@@ -22,9 +22,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "status.json"
 
 CHAR_IDS = {"chuchu", "haram", "keyring", "vee"}
+MSG_FROM_IDS = CHAR_IDS | {"boss"}          # boss = 이은석 님(대표) 직접 발신
 MSG_TO_IDS = CHAR_IDS | {"all"}
 MSG_MAX = 60
 MSG_TEXT_LIMIT = 400
+ATT_KINDS = {"image", "file"}
+ATT_MAX_COUNT = 3
+ATT_MAX_BYTES = 800 * 1024                  # 첨부 하나(원본) 상한
+ATT_TOTAL_BYTES = 1600 * 1024               # 한 메시지 첨부 합계 상한
 STATUS_WORDS = {"발행 완료", "예약", "예정", "진행 중", "공개 완료", "대기"}
 
 # 공개 저장소에 올리면 안 되는 패턴 -------------------------------------------------
@@ -154,29 +159,97 @@ def check_schema(d: dict) -> list[str]:
                 if not isinstance(m, dict):
                     errs.append(f"messages[{i}] 는 객체여야 함")
                     continue
-                for k in ("id", "at", "from", "to", "text"):
+                for k in ("id", "at", "from", "to"):
                     if k not in m:
                         errs.append(f"messages[{i}] 에 '{k}' 없음")
-                if m.get("from") not in CHAR_IDS:
-                    errs.append(f"messages[{i}].from '{m.get('from')}' 는 chuchu/haram/keyring/vee 중 하나여야 함")
+                if m.get("from") not in MSG_FROM_IDS:
+                    errs.append(f"messages[{i}].from '{m.get('from')}' 는 chuchu/haram/keyring/vee/boss 중 하나여야 함")
                 if m.get("to") not in MSG_TO_IDS:
                     errs.append(f"messages[{i}].to '{m.get('to')}' 는 chuchu/haram/keyring/vee/all 중 하나여야 함")
                 try:
                     dt.datetime.fromisoformat(str(m.get("at")))
                 except ValueError:
                     errs.append(f"messages[{i}].at 이 ISO 8601 형식이 아님")
+                atts = m.get("attachments")
+                has_att = isinstance(atts, list) and len(atts) > 0
                 text = m.get("text")
-                if not isinstance(text, str) or not text.strip():
-                    errs.append(f"messages[{i}].text 가 비어 있음")
-                elif len(text) > MSG_TEXT_LIMIT:
+                if not isinstance(text, str) or (not text.strip() and not has_att):
+                    errs.append(f"messages[{i}].text 가 비어 있음 (첨부가 있으면 비워도 됨)")
+                elif isinstance(text, str) and len(text) > MSG_TEXT_LIMIT:
                     errs.append(f"messages[{i}].text 가 {MSG_TEXT_LIMIT}자를 넘음 ({len(text)}자)")
+                if atts is not None:
+                    errs.extend(check_attachments(atts, f"messages[{i}].attachments"))
                 if m.get("id") in seen_ids and m.get("id"):
                     errs.append(f"messages[{i}].id 중복: {m.get('id')}")
                 seen_ids.add(m.get("id"))
     return errs
 
 
+def _b64_bytes(data: str) -> int:
+    """base64 문자열이 담는 원본 바이트 수(대략)."""
+    s = str(data or "")
+    pad = s.count("=")
+    return max(0, (len(s) // 4) * 3 - pad)
+
+
+def check_attachments(atts, where: str) -> list[str]:
+    errs: list[str] = []
+    if not isinstance(atts, list):
+        return [f"{where} 는 배열이어야 함"]
+    if len(atts) > ATT_MAX_COUNT:
+        errs.append(f"{where} 는 {ATT_MAX_COUNT}개까지 (지금 {len(atts)}개)")
+    total = 0
+    for j, a in enumerate(atts):
+        if not isinstance(a, dict):
+            errs.append(f"{where}[{j}] 는 객체여야 함")
+            continue
+        name = a.get("name")
+        if not isinstance(name, str) or not name.strip():
+            errs.append(f"{where}[{j}].name 이 비어 있음")
+        elif len(name) > 120:
+            errs.append(f"{where}[{j}].name 이 120자를 넘음")
+        kind = a.get("kind")
+        if kind is not None and kind not in ATT_KINDS:
+            errs.append(f"{where}[{j}].kind '{kind}' 는 image/file 중 하나여야 함")
+        typ = a.get("type")
+        if typ is not None and (not isinstance(typ, str) or len(typ) > 80):
+            errs.append(f"{where}[{j}].type 이 올바르지 않음")
+        data = a.get("data")
+        if not isinstance(data, str) or not data:
+            errs.append(f"{where}[{j}].data 가 비어 있음 (base64)")
+            continue
+        n = _b64_bytes(data)
+        total += n
+        if n > ATT_MAX_BYTES:
+            errs.append(f"{where}[{j}] 가 {ATT_MAX_BYTES // 1024}KB를 넘음 ({n // 1024}KB)")
+        thumb = a.get("thumb")
+        if thumb is not None and not isinstance(thumb, str):
+            errs.append(f"{where}[{j}].thumb 이 올바르지 않음")
+        size = a.get("size")
+        if size is not None and not isinstance(size, int):
+            errs.append(f"{where}[{j}].size 는 숫자여야 함")
+    if total > ATT_TOTAL_BYTES:
+        errs.append(f"{where} 합계가 {ATT_TOTAL_BYTES // 1024}KB를 넘음 ({total // 1024}KB)")
+    return errs
+
+
+def strip_attachment_data(node):
+    """개인정보 검사는 글자만 본다 — 사진·파일 본문(base64)은 숫자 나열이라 오탐이 난다."""
+    if isinstance(node, dict):
+        out = {}
+        for k, v in node.items():
+            if k in ("data", "thumb") and isinstance(v, str):
+                out[k] = "<첨부>"
+            else:
+                out[k] = strip_attachment_data(v)
+        return out
+    if isinstance(node, list):
+        return [strip_attachment_data(v) for v in node]
+    return node
+
+
 def check_privacy(d: dict) -> list[str]:
+    d = strip_attachment_data(d)
     errs: list[str] = []
     for path, text in walk(d):
         for name, rx in FORBIDDEN:
