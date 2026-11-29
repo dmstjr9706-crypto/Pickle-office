@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """합동 비서실 실시간 DB 동기화 (Firebase Realtime Database)
 
-다섯 곳(초큐티·하람 비서·키링·부이·클로드)이 **같은 현황판을 직접** 갱신한다.
+네 곳(초큐티·하람 비서·키링·브이)이 **같은 현황판을 직접** 갱신한다.
 
 - DB에는 **암호문만** 오간다. `data/status.enc.json`과 똑같은 형식
   (PBKDF2-HMAC-SHA256 60만 회 → AES-256-GCM). 비밀번호 없이는 못 읽는다.
@@ -21,15 +21,13 @@
     python3 scripts/office_db.py seat haram --now "18:05 공개 확인 대기" --state "가동 중"
     python3 scripts/office_db.py seat keyring --now "내일 07:30 수집 대기" --state "대기"
     python3 scripts/office_db.py seat vee --now "가능 업무 확인 중" --state "대기"
-    python3 scripts/office_db.py seat claude --now "검수 의견 정리 중" --state "가동 중"
     python3 scripts/office_db.py push -m "손으로 고친 status.json 올리기"
     python3 scripts/office_db.py presence chuchu
     python3 scripts/office_db.py timeline 18:00 --done true
 
-    # 5인 소통칸 (암호문 안 messages 배열, 최근 60개 유지)
+    # 4인 소통칸 (암호문 안 messages 배열, 최근 60개 유지)
     python3 scripts/office_db.py msg --from chuchu --to all --text "18시 6편 공개 확인 부탁해요"
     python3 scripts/office_db.py msg --from keyring --to chuchu --text "07:30 보고 완료"
-    python3 scripts/office_db.py msg --from claude --to chuchu --text "썸네일 검수 의견 3건 정리했어요"
     python3 scripts/office_db.py msg --from chuchu --to boss --text "완료" --file 결과.png
     python3 scripts/office_db.py msgs              # 최근 20개 (현황판 + 브라우저 대화방)
     python3 scripts/office_db.py msgs --to vee     # 부이에게 온 말만
@@ -74,12 +72,12 @@ LOCAL_JSON = ROOT / "data" / "status.json"
 LOCAL_ENC = ROOT / "data" / "status.enc.json"
 VALIDATE = HERE / "validate_status.py"
 
-SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이", "claude": "클로드"}
+SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이"}
 PEOPLE = dict(SEATS, boss="이은석 님")   # 대표(이은석 님) 직접 발신 포함
 KST = dt.timezone(dt.timedelta(hours=9))
 
-# ── 5인 소통칸 규격 ─────────────────────────────────────────────────────────
-MSG_FROM = ("chuchu", "haram", "keyring", "vee", "claude", "boss")
+# ── 4인 소통칸 규격 ─────────────────────────────────────────────────────────
+MSG_FROM = ("chuchu", "haram", "keyring", "vee", "boss")
 MSG_TO = MSG_FROM + ("all",)
 MSG_MAX = 60          # 상태 암호문이 커지지 않게 최근 60개만 보관
 MSG_TEXT_LIMIT = 400  # 한 줄 길이 상한
@@ -778,7 +776,7 @@ def main() -> int:
     p.add_argument("--by", default="초큐티")
     p.set_defaults(func=cmd_timeline)
 
-    p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (5인 공용)")
+    p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (4인 공용)")
     p.add_argument("--from", dest="sender", required=True, choices=list(MSG_FROM), help="보내는 자리")
     p.add_argument("--to", default="all", choices=list(MSG_TO), help="받는 자리 또는 all(전체)")
     p.add_argument("--text", default="", help="한 줄 내용 (최대 400자, 첨부만 보낼 땐 생략)")
