@@ -12,3 +12,6 @@ data/*.bak
 # 파이썬 캐시
 scripts/__pycache__/
 *.pyc
+
+# 작업용 임시 파일
+tmp/
