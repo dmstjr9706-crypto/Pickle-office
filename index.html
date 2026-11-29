@@ -298,7 +298,8 @@
   .trk-items li.now .trk-x{font-weight:800}
   .trk-items li.now .trk-t{color:#B07A34}
   .trk-items li.now .trk-w{box-shadow:0 0 0 2px rgba(208,138,62,.22)}
-  @media(min-width:760px){
+  @media(min-width:900px){
+    #panel-work{width:min(980px,calc(100vw - 28px));position:relative;left:50%;transform:translateX(-50%)}
     #track-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
     .trk{margin-bottom:0}
   }
