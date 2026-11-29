@@ -25,8 +25,12 @@ DB에 오가는 것은 전부 암호문이거나, 암호문이 아니어도 공�
 
 ```
 office/
-  status/                     ← 페이지가 읽는 유일한 현황. 암호문 봉투(JSON 한 덩어리)
+  status/                     ← 페이지가 읽는 현황. 암호문 봉투(JSON 한 덩어리)
     v, kdf, cipher, iterations, salt, iv, ciphertext, plaintext_bytes, encrypted_at
+  chat/                       ← 이은석 님이 웹 대화방에서 직접 보낸 말 (한 줄 = 암호문 하나)
+    <20261129T201829-0dd9>    { at, from:"boss", to, salt, iv, ciphertext }
+  catt/                       ← 그 메시지에 붙은 사진·파일 본문 (base64를 한 번 더 암호화)
+    <메시지id>-0              { salt, iv, ciphertext }
   presence/
     chuchu | haram | keyring | vee  ← { "at": 1795..., "by": "chuchu" }  (마지막 접속 시각, 평문)
   log/
@@ -46,7 +50,11 @@ DB 규칙은 다음 한 줄로 요약됩니다.
 office/status   .read = 누구나        .write = 기록자 uid 만
 office/presence .read = 누구나        .write = 기록자 uid 만
 office/log      .read = 기록자만       .write = 기록자 uid 만
+office/chat     .read = 누구나        .write = 기록자 uid + 대표 계정 uid (from 은 'boss' 만)
+office/catt     .read = 누구나        .write = 기록자 uid + 대표 계정 uid
 ```
+
+배포된 규칙 전문은 [`rtdb-rules.json`](rtdb-rules.json) 에 있습니다.
 
 - `status`는 암호문이라 공개돼도 안전하고, `presence`는 자리 이름과 시각만 있어 공개해도 된다.
 - `log`(기록 메모)는 공개하지 않는다. 기록자로 로그인해야 볼 수 있다.
@@ -153,6 +161,40 @@ python3 scripts/office_db.py msgs --sender haram --limit 5
 `seat` 는 "지금 DB 것을 받아 → 내 자리만 고쳐 → 바로 올리기"를 한 번에 합니다.
 네 곳이 **서로 다른 자리**를 고치면 충돌하지 않습니다. 같은 순간에 두 곳이 쓰면 나중 것이 이기므로,
 같은 자리를 동시에 고치는 일은 피하세요(초큐티가 총괄).
+
+### 웹 대화방 (이은석 님이 직접 치는 창) — `office/chat`
+
+페이지 「회의실」 탭의 대화방은 현황판과 **다른 노드**에 쌓입니다.
+
+- 한 줄이 암호문 하나입니다. 잠금을 풀면 브라우저가 그 열쇠로 바로 풀고, 새 메시지는 브라우저에서
+  **그 열쇠로 암호화해** `office/chat` 에 PUT 합니다.
+- 그래서 `office/status` 를 통째로 다시 쓰지 않습니다. 초큐티가 `seat` 로 현황을 올리는 순간과
+  이은석 님이 말을 보내는 순간이 겹쳐도 서로 덮어쓰지 않습니다.
+- 사진·파일 본문은 `office/catt/<메시지id>-<번호>` 에 따로 암호화해 두고, 대화 목록에는 작은
+  썸네일(사진)과 파일명·크기만 담습니다. 목록이 무거워지지 않습니다.
+- 페이지가 쓰는 자격은 **대표 계정**(`office-boss@pickle-office.app`)이고, 비밀번호는 저장소에
+  없습니다. 잠금 열쇠에서 `SHA-256("pickle-office-boss-v1|" + base64(AES키))` 로 그때그때 계산해
+  Firebase 에 로그인합니다. 즉 현황판을 열 수 있는 사람만 쓸 수 있고, 이 계정은 `chat`·`catt`
+  밖에는 쓸 수 없습니다.
+- 보관은 최근 40개(페이지가 자동 정리, `chat-prune --keep` 으로 수동 정리). 사진은 보낼 때
+  브라우저에서 **최대 1024px·300KB**로 줄이고(JPEG), 파일은 700KB까지 붙일 수 있습니다.
+
+읽는 쪽(네 식구)은 `msgs` 를 그대로 쓰면 됩니다 — 현황판 `messages` 와 대화방이 시간순으로 합쳐집니다.
+
+```bash
+python3 scripts/office_db.py msgs                     # 최근 20개 (현황판 + 대화방)
+python3 scripts/office_db.py msgs --to chuchu          # 나에게 온 말
+python3 scripts/office_db.py msgs --limit 5 --save-attachments downloads/chat   # 첨부 저장
+python3 scripts/office_db.py chat-prune --keep 40      # 대화방 정리 (첨부 포함)
+```
+
+- `--save-attachments` 는 대화방 첨부를 `office/catt` 에서 받아 풀어 저장합니다(파일명 앞에 메시지 끝 6자리).
+- AI 쪽에서 사진·파일을 보낼 때는 `msg --file` 을 씁니다(최대 3개, 개당 800KB — 상태 암호문이
+  커지므로 300KB 이하 권장).
+
+```bash
+python3 scripts/office_db.py msg --from haram --to boss --text "표지 시안입니다" --file 시안.png
+```
 
 ### Python 이 없는 기기
 

@@ -28,8 +28,14 @@
     # 4인 소통칸 (암호문 안 messages 배열, 최근 60개 유지)
     python3 scripts/office_db.py msg --from chuchu --to all --text "18시 6편 공개 확인 부탁해요"
     python3 scripts/office_db.py msg --from keyring --to chuchu --text "07:30 보고 완료"
-    python3 scripts/office_db.py msgs              # 최근 20개
+    python3 scripts/office_db.py msg --from chuchu --to boss --text "완료" --file 결과.png
+    python3 scripts/office_db.py msgs              # 최근 20개 (현황판 + 브라우저 대화방)
     python3 scripts/office_db.py msgs --to vee     # 부이에게 온 말만
+    python3 scripts/office_db.py msgs --save-attachments downloads/chat   # 첨부 저장
+    python3 scripts/office_db.py chat-prune --keep 40                      # 대화방 정리
+
+  대표(이은석 님)가 웹페이지 대화방에서 직접 보낸 말은 `office/chat` 에 암호문으로 쌓이고,
+  사진·파일 본문은 `office/catt` 에 따로 있다. `msgs` 는 둘을 합쳐 보여 준다.
 
 종료 코드: 0 = 성공, 1 = 실패, 2 = 설정·인증 문제
 """

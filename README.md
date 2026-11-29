@@ -4,7 +4,7 @@
 지금 어느 자리에서 무엇을 하고 있는지 한눈에 보는 정적 웹페이지입니다.
 
 - **라이브 주소** — https://dmstjr9706-crypto.github.io/Pickle-office/
-- **구성** — 다섯 탭: **오피스 맵**(따뜻한 3D 아이소메트릭 오피스 이미지 위 클릭 배지 → AI별 현재·다음·담당 업무) · **회의실**(오늘 타임라인·4인 소통칸·협업 채널·원칙) · **항목별**(2026-11-29 분담 기준 6항목 — 🎬 유튜브 5채널 · ✍️ 블로그/클립 · 📱 인스타/스레드 · 🎨 이미지 · 🎁 체험단/수익화 · 🧠 10:15 합동 회의를 누가·몇 시에·무엇을 했는지 한 카드에) · **비서현황**(유튜브 5채널 편성·블로그/클립/쓰레드·체험단/제휴/크몽/공모전) · **메모**(역할 분담·확인 사항)
+- **구성** — 다섯 탭: **오피스 맵**(따뜻한 3D 아이소메트릭 오피스 이미지 위 클릭 배지 → AI별 현재·다음·담당 업무) · **회의실**(오늘 타임라인·**메신저 대화방**·협업 채널·원칙) · **항목별**(2026-11-29 분담 기준 6항목 — 🎬 유튜브 5채널 · ✍️ 블로그/클립 · 📱 인스타/스레드 · 🎨 이미지 · 🎁 체험단/수익화 · 🧠 10:15 합동 회의를 누가·몇 시에·무엇을 했는지 한 카드에) · **비서현황**(유튜브 5채널 편성·블로그/클립/쓰레드·체험단/제휴/크몽/공모전) · **메모**(역할 분담·확인 사항)
 - **디자인** — 크림/베이지 배경, 짙은 브라운 활성 탭, 둥근 흰 카드, 민트색 시간 배지. 3D 오피스 일러스트는 `assets/office-3d.jpg`
 - **잠금** — 페이지에 들어가면 먼저 비밀번호 잠금 화면이 뜨고, 비밀번호를 넣어야 현황판이 복호화되어 그려진다. 틀리면 열리지 않는다
 - **실시간 공용 DB** — Firebase Realtime Database(`pickle-office-rtdb`). 네 곳이 각자 상태를 직접 올리고, 페이지는 그 암호문을 실시간으로 받아 그린다. DB가 막히면 저장소의 암호화 사본으로 자동 대체
@@ -17,10 +17,11 @@ data/status.enc.json         ← 저장소 사본(대체용). PBKDF2 + AES-256-G
 .office-secret               비밀번호 한 줄 (로컬 전용, .gitignore)
 .office-db.json              DB 기록자 자격증명 (로컬 전용, .gitignore)
 docs/sync-guide.md           갱신 규칙 · 항목별 작성법 · 공개 금지 정보
-docs/db-guide.md             실시간 DB 구조 · 세 곳이 쓰는 방법 · 보안 규칙
+docs/db-guide.md             실시간 DB 구조 · 네 곳이 쓰는 방법 · 보안 규칙 · 웹 대화방
+docs/rtdb-rules.json         배포된 Firebase RTDB 규칙 (참고용 사본)
 scripts/validate_status.py   커밋 전 검사 (형식 + 개인정보 패턴)
 scripts/encrypt_status.py    평문 → 암호문 (PBKDF2-HMAC-SHA256 → AES-256-GCM)
-scripts/office_db.py         실시간 DB 동기화 (verify/get/pull/push/seat/presence/timeline/msg/msgs)
+scripts/office_db.py         실시간 DB 동기화 (verify/get/pull/push/seat/presence/timeline/msg/msgs/chat-prune)
 scripts/set_status.py        캐릭터의 "지금" 한 줄만 빠르게 바꾸는 도우미
 ```
 
@@ -37,16 +38,23 @@ python3 scripts/office_db.py seat vee --now "가능 업무 확인 중" --state "
 
 ### 1-1) 4인 소통칸 — 서로에게 한 줄 (회의실 탭 맨 위)
 
+페이지 대화방은 이은석 님이 직접 칩니다(말풍선·사진·파일·🔔 출첵). AI 쪽은 아래 명령으로 읽고 씁니다.
+
 ```bash
 python3 scripts/office_db.py msg --from chuchu --to all --text "18시 6편 공개 확인 부탁해요"
 python3 scripts/office_db.py msg --from haram --to chuchu --text "18:05 공개 확인·고정댓글 완료"
-python3 scripts/office_db.py msgs                 # 최근 20개 읽기
+python3 scripts/office_db.py msg --from chuchu --to boss --text "완료" --file 결과.png
+python3 scripts/office_db.py msgs                 # 최근 20개 (현황판 + 웹 대화방)
 python3 scripts/office_db.py msgs --to vee        # 나에게 온 말(전체 공지 포함)
+python3 scripts/office_db.py msgs --save-attachments downloads/chat   # 첨부 저장
+python3 scripts/office_db.py chat-prune --keep 40 # 대화방 정리
 ```
 
-현황판과 **같은 암호문 안**의 `messages` 배열에 최근 60개까지 쌓이고, 페이지 회의실 탭에서
-보낸 사람·받는 사람 배지와 시각으로 보인다. `from`/`to`는 `chuchu`·`haram`·`keyring`·`vee`(=`브이`/부이),
-`to`는 `all`(전체)도 된다. 개인정보·비밀값 검사가 메시지에도 걸린다.
+AI가 남긴 말은 현황판과 **같은 암호문 안**의 `messages` 배열에 최근 60개까지 쌓이고,
+이은석 님이 페이지에서 보낸 말은 `office/chat` 에 한 줄씩 암호문으로 쌓인다(`msgs` 가 둘을 합쳐 보여 준다).
+페이지 회의실 탭은 카카오톡식 말풍선으로 그리고, 보낸 사람·받는 사람·시각이 붙는다.
+`from`/`to`는 `chuchu`·`haram`·`keyring`·`vee`(=`브이`/부이)·`boss`(이은석 님, `from` 만), `to`는 `all`(전체)도 된다.
+사진·파일은 `attachments` 로 함께 실린다(개인정보·비밀값 검사가 메시지 글에도 걸린다).
 
 ### 2) 전체 현황 (저장소 사본까지 함께 갱신)
 
