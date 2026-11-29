@@ -294,6 +294,8 @@
   #chat-input::placeholder{color:#B7A48C;font-size:13px}
   #chat-input:focus{outline:none;border-color:#E9A3AD;box-shadow:0 0 0 3px rgba(238,126,141,.13)}
   .crow2{display:flex;align-items:center;gap:6px;margin-top:7px}
+  .crow .csend{margin-bottom:1px}
+  .crow .cicon{margin-bottom:0}
   .ctargets{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .ctargets::-webkit-scrollbar{display:none}
   .ct{
@@ -638,6 +640,7 @@
             <div class="cfield">
               <textarea id="chat-input" rows="1" placeholder="이 방의 모두가 볼 글을 남겨 보세요" enterkeyhint="enter" aria-label="소통칸에 보낼 글"></textarea>
             </div>
+            <button type="submit" class="csend" id="chat-send">보내기</button>
           </div>
           <div class="att-pend" id="chat-pending" hidden></div>
           <div class="crow2">
@@ -649,7 +652,6 @@
               <button type="button" class="ct" data-t="vee" aria-pressed="false">부이</button>
             </div>
             <button type="button" class="cbell" id="chat-check" title="네 식구에게 현황 한 줄을 요청">🔔 출첵</button>
-            <button type="submit" class="csend" id="chat-send">보내기</button>
           </div>
           <p class="cnote">사진은 최대 1024px·300KB로 자동 압축 · Enter는 줄바꿈, Ctrl/⌘+Enter 전송</p>
           <input type="file" id="chat-file" accept="image/*,application/pdf,.pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" multiple hidden>
