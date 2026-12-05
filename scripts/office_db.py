@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """합동 비서실 실시간 DB 동기화 (Firebase Realtime Database)
 
-네 곳(초큐티·하람 비서·키링·브이)이 **같은 현황판을 직접** 갱신한다.
+다섯 곳(초큐티·하람 비서·키링·부이·네이버 AI)이 **같은 현황판을 직접** 갱신한다.
 
 - DB에는 **암호문만** 오간다. `data/status.enc.json`과 똑같은 형식
   (PBKDF2-HMAC-SHA256 60만 회 → AES-256-GCM). 비밀번호 없이는 못 읽는다.
@@ -21,11 +21,12 @@
     python3 scripts/office_db.py seat haram --now "18:05 공개 확인 대기" --state "가동 중"
     python3 scripts/office_db.py seat keyring --now "내일 07:30 수집 대기" --state "대기"
     python3 scripts/office_db.py seat vee --now "가능 업무 확인 중" --state "대기"
+    python3 scripts/office_db.py seat naver --now "12월 출시 대기 중 (입주 예정)" --state "대기"
     python3 scripts/office_db.py push -m "손으로 고친 status.json 올리기"
     python3 scripts/office_db.py presence chuchu
     python3 scripts/office_db.py timeline 18:00 --done true
 
-    # 4인 소통칸 (암호문 안 messages 배열, 최근 60개 유지)
+    # 5인 소통칸 (암호문 안 messages 배열, 최근 80개 유지)
     python3 scripts/office_db.py msg --from chuchu --to all --text "18시 6편 공개 확인 부탁해요"
     python3 scripts/office_db.py msg --from keyring --to chuchu --text "07:30 보고 완료"
     python3 scripts/office_db.py msg --from chuchu --to boss --text "완료" --file 결과.png
@@ -72,15 +73,15 @@ LOCAL_JSON = ROOT / "data" / "status.json"
 LOCAL_ENC = ROOT / "data" / "status.enc.json"
 VALIDATE = HERE / "validate_status.py"
 
-SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이"}
+SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이", "naver": "네이버 AI"}
 PEOPLE = dict(SEATS, boss="이은석 님")   # 대표(이은석 님) 직접 발신 포함
 KST = dt.timezone(dt.timedelta(hours=9))
 
-# ── 4인 소통칸 규격 ─────────────────────────────────────────────────────────
-MSG_FROM = ("chuchu", "haram", "keyring", "vee", "boss")
+# ── 5인 소통칸 규격 ─────────────────────────────────────────────────────────
+MSG_FROM = ("chuchu", "haram", "keyring", "vee", "naver", "boss")
 MSG_TO = MSG_FROM + ("all",)
-MSG_MAX = 60          # 상태 암호문이 커지지 않게 최근 60개만 보관
-MSG_TEXT_LIMIT = 400  # 한 줄 길이 상한
+MSG_MAX = 80          # 상태 암호문이 커지지 않게 최근 80개만 보관 (기존 63개를 지우지 않도록 상향)
+MSG_TEXT_LIMIT = 700  # 한 줄 길이 상한 (기존 최대 581자를 보존하도록 상향)
 CHAT_KEEP = 40        # 브라우저 대화방(office/chat) 보관 개수
 
 # 첨부(사진·파일) — 암호문 안에 base64로 들어간다
@@ -776,10 +777,10 @@ def main() -> int:
     p.add_argument("--by", default="초큐티")
     p.set_defaults(func=cmd_timeline)
 
-    p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (4인 공용)")
+    p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (5인 공용)")
     p.add_argument("--from", dest="sender", required=True, choices=list(MSG_FROM), help="보내는 자리")
     p.add_argument("--to", default="all", choices=list(MSG_TO), help="받는 자리 또는 all(전체)")
-    p.add_argument("--text", default="", help="한 줄 내용 (최대 400자, 첨부만 보낼 땐 생략)")
+    p.add_argument("--text", default="", help="한 줄 내용 (최대 700자, 첨부만 보낼 땐 생략)")
     p.add_argument("--file", action="append", default=[], help="붙일 사진·파일 경로 (최대 3개, 개당 800KB)")
     p.add_argument("--at", default="", help="시각 지정 (기본: 지금, ISO 8601)")
     p.set_defaults(func=cmd_msg)

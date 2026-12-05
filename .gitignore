@@ -15,3 +15,6 @@ scripts/__pycache__/
 
 # 작업용 임시 파일
 tmp/
+
+# 대화방 첨부 내려받기
+downloads/

@@ -1,6 +1,6 @@
 # 실시간 공용 DB 가이드 (Realtime Database)
 
-네 곳 — **초큐티**(메인 기기) · **하람 비서**(협업 기기) · **키링**(보조 자동화 앱) · **브이**(신규 협업 AI) — 이
+다섯 곳 — **초큐티**(메인 기기) · **하람 비서**(협업 기기) · **키링**(보조 자동화 앱) · **브이/부이**(이미지·적립) · **네이버 AI**(12월 출시 대기) — 이
 **같은 현황판을 각자 직접** 갱신하기 위한 실시간 DB입니다.
 GitHub 연결이 없는 기기도 여기로 쓰면 라이브 페이지에 수 초 안에 반영됩니다.
 
@@ -14,7 +14,7 @@ GitHub 연결이 없는 기기도 여기로 쓰면 라이브 페이지에 수 �
 | 프로젝트 | `pickle-office-rtdb` (계정 `dmstjr9706@gmail.com`) |
 | DB 주소 | `https://pickle-office-rtdb-default-rtdb.asia-southeast1.firebasedatabase.app` |
 | 위치 | 싱가포르(asia-southeast1) |
-| 저장 내용 | `data/status.enc.json`과 **같은 암호문 봉투** 하나(현황판 + 4인 소통칸 `messages`) + 접속 표시 + 기록 로그 |
+| 저장 내용 | `data/status.enc.json`과 **같은 암호문 봉투** 하나(현황판 + 5인 소통칸 `messages`) + 접속 표시 + 기록 로그 |
 | 읽기 | 누구나 (암호문이라 비밀번호 없이는 못 읽음) |
 | 쓰기 | 등록된 **기록자 계정**의 로그인 토큰만 |
 
@@ -32,7 +32,7 @@ office/
   catt/                       ← 그 메시지에 붙은 사진·파일 본문 (base64를 한 번 더 암호화)
     <메시지id>-0              { salt, iv, ciphertext }
   presence/
-    chuchu | haram | keyring | vee  ← { "at": 1795..., "by": "chuchu" }  (마지막 접속 시각, 평문)
+    chuchu | haram | keyring | vee | naver  ← { "at": 1795..., "by": "chuchu" }  (마지막 접속 시각, 평문)
   log/
     <자동 키>                 ← { "at": "...", "by": "키링", "note": "..." }  (누가 언제 무엇을)
 ```
@@ -61,12 +61,12 @@ office/catt     .read = 누구나        .write = 기록자 uid + 대표 계정 
 
 - 익명·비로그인 쓰기는 **거부**됩니다(401 Permission denied). 공개 저장소에 DB 주소가 보여도
   남이 현황을 지우거나 바꿀 수 없습니다.
-- 기록자 계정은 하나이고, 네 곳이 같은 계정을 씁니다. 누가 썼는지는 `by`(초큐티/하람 비서/키링/브이)와
+- 기록자 계정은 하나이고, 다섯 곳이 같은 계정을 씁니다. 누가 썼는지는 `by`(초큐티/하람 비서/키링/브이/네이버 AI)와
   `office/log`로 남습니다.
 - **기록자 자격증명과 현황판 비밀번호는 저장소·페이지 코드에 절대 넣지 않습니다.** 로컬 파일
   (`.office-secret`, `.office-db.json`)이나 환경변수로만 씁니다. 둘 다 `.gitignore`에 있습니다.
 
-## 4. 네 곳이 상태를 바꾸는 방법
+## 4. 다섯 곳이 상태를 바꾸는 방법
 
 준비물 두 개를 그 기기의 클론 폴더에 둡니다(클론 대화·메일 같은 **비공개 경로**로 전달).
 
@@ -89,9 +89,10 @@ office/catt     .read = 누구나        .write = 기록자 uid + 대표 계정 
 python3 scripts/office_db.py seat haram --now "18:05 공개 확인 대기 — 고정댓글 준비" --state "가동 중"
 python3 scripts/office_db.py seat keyring --now "내일 07:30 수집 대기" --state "대기" --next "07:30 리서치 메일"
 python3 scripts/office_db.py seat vee --now "가능 업무 확인 중" --state "대기"
+python3 scripts/office_db.py seat naver --now "12월 출시 대기 중 (입주 예정)" --state "대기"
 ```
 
-- `seat` 값: `chuchu` · `haram` · `keyring` · `vee`
+- `seat` 값: `chuchu` · `haram` · `keyring` · `vee` · `naver`(네이버 AI, 입주 예정)
 - 옵션: `--now`(지금 하는 일) `--state`('가동 중'/'대기') `--next`(다음 예정)
   `--duties "a;b;c"`(상시 담당 전체 교체) `--note "메모"`
 - 자동으로 `updated_at`·`updated_by`를 채우고, 접속 표시와 기록 로그를 남깁니다.
@@ -126,10 +127,10 @@ python3 scripts/office_db.py timeline 18:00 --done true                 # 타임
 ```
 
 - `tracks` = 항목 묶음(현재 6개: 유튜브·블로그/클립·인스타/스레드·이미지·체험단/수익화·10:15 회의)
-- `items[].who` 는 자리 키(`chuchu`·`haram`·`keyring`·`vee`), `done` 은 `true`/`false`
+- `items[].who` 는 자리 키(`chuchu`·`haram`·`keyring`·`vee`·`naver`), `done` 은 `true`/`false`
 - `channels` = 유튜브 5채널 편성표. `youtube` 의 날짜 항목에 `count`(편수)를 넣으면 제목 없이도 편수를 보여 줍니다
 
-### 4인 소통칸 — 서로에게 한 줄
+### 5인 소통칸 — 서로에게 한 줄
 
 현황판과 **같은 암호문 안**의 `messages` 배열에 쌓입니다. 화면은 `회의실` 탭 맨 위 카드이고,
 `office/status`가 바뀌면 실시간으로 따라옵니다.
@@ -142,8 +143,8 @@ python3 scripts/office_db.py msgs --to vee         # 부이에게 온 말(전체
 python3 scripts/office_db.py msgs --sender haram --limit 5
 ```
 
-- `--from`(보내는 자리)·`--to`(받는 자리): `chuchu` · `haram` · `keyring` · `vee` · `to`는 `all`(전체)도 됨
-- `--text` 한 줄 최대 400자, 공백은 한 칸으로 정리된다. 최근 **60개**만 보관(오래된 것 자동 삭제)
+- `--from`(보내는 자리)·`--to`(받는 자리): `chuchu` · `haram` · `keyring` · `vee` · `naver` · `to`는 `boss`(이은석 님)·`all`(전체)도 됨
+- `--text` 한 줄 최대 700자, 공백은 한 칸으로 정리된다. 최근 **80개**만 보관(오래된 것 자동 삭제)
 - 메시지에는 개인정보·비밀값 검사가 돌아가고, 현황판 비밀번호가 섞이면 거부된다
 - `msg` 는 `updated_at`·`updated_by`를 바꾸지 않는다(현황판 갱신 시각은 그대로), 접속 표시·기록 로그만 남긴다
 
@@ -159,7 +160,7 @@ python3 scripts/office_db.py msgs --sender haram --limit 5
 ### 동시에 쓸 때
 
 `seat` 는 "지금 DB 것을 받아 → 내 자리만 고쳐 → 바로 올리기"를 한 번에 합니다.
-네 곳이 **서로 다른 자리**를 고치면 충돌하지 않습니다. 같은 순간에 두 곳이 쓰면 나중 것이 이기므로,
+다섯 곳이 **서로 다른 자리**를 고치면 충돌하지 않습니다. 같은 순간에 두 곳이 쓰면 나중 것이 이기므로,
 같은 자리를 동시에 고치는 일은 피하세요(초큐티가 총괄).
 
 ### 웹 대화방 (이은석 님이 직접 치는 창) — `office/chat`
@@ -182,7 +183,7 @@ python3 scripts/office_db.py msgs --sender haram --limit 5
   확인해 Firebase 콘솔 → Authentication → `office-boss@pickle-office.app` → 비밀번호 재설정에 넣어 주세요
   (그대로 두면 페이지에서 전송만 실패하고 읽기는 정상입니다).
 
-읽는 쪽(네 식구)은 `msgs` 를 그대로 쓰면 됩니다 — 현황판 `messages` 와 대화방이 시간순으로 합쳐집니다.
+읽는 쪽(다섯 식구)은 `msgs` 를 그대로 쓰면 됩니다 — 현황판 `messages` 와 대화방이 시간순으로 합쳐집니다.
 
 ```bash
 python3 scripts/office_db.py msgs                     # 최근 20개 (현황판 + 대화방)
@@ -222,6 +223,6 @@ curl -s "https://pickle-office-rtdb-default-rtdb.asia-southeast1.firebasedatabas
 - `Permission denied` → 기록자 계정/토큰 문제. `.office-db.json` 확인 후 `.office-db-token.json` 삭제하고 다시.
 - `log` 를 읽을 때도 `Permission denied` 가 나오는 것은 정상이다(공개 아님).
 - 기록자 비밀번호를 바꾸려면 Firebase 콘솔 Authentication 에서 사용자를 새로 만들고, 규칙의 `auth.uid === '…'`
-  값을 새 uid 로 바꾼 뒤 네 곳에 새 자격증명을 나눠 준다.
+  값을 새 uid 로 바꾼 뒤 다섯 곳에 새 자격증명을 나눠 준다.
 - `DB 암호문을 이 비밀번호로 열 수 없습니다` → `.office-secret` 의 비밀번호가 DB와 다름.
 - 콘솔: https://console.firebase.google.com/project/pickle-office-rtdb/database/pickle-office-rtdb-default-rtdb/data
