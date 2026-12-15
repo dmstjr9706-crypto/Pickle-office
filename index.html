@@ -154,10 +154,7 @@
   @media(max-width:480px){
     .pill{font-size:9.5px;padding:4px 7px;gap:3px}
     .pill .em{font-size:11px}
-    /* 받는 사람 칩 7개(전체+여섯)가 390px에서 잘리지 않게 두 줄로 흐르게 */
-    .ctargets{gap:3px;flex-wrap:wrap;row-gap:4px;overflow:visible}
-    .ct{font-size:10px;padding:4px 7px;letter-spacing:-.04em}
-    .cbell{font-size:10px;padding:6px 8px}
+    /* 받는 사람 칩 규칙은 스타일시트 맨 끝(480px 블록)에 둔다 — 뒤에 오는 .ct/.ctargets 기본 규칙을 이기도록 */
   }
 
   /* map detail */
@@ -550,6 +547,12 @@
   @keyframes shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}38%{transform:translateX(6px)}58%{transform:translateX(-4px)}78%{transform:translateX(3px)}}
 
   @media (prefers-reduced-motion: reduce){ *{animation:none!important} }
+  /* 390px 폰: 받는 사람 칩 7개(전체+여섯)+출첵이 잘리지 않게 칩을 두 줄로 흘리고 폭을 줄임 */
+  @media(max-width:480px){
+    .ctargets{flex-wrap:wrap;row-gap:4px;gap:4px;overflow:visible}
+    .ct{font-size:10px;padding:4px 7px;letter-spacing:-.04em}
+    .cbell{font-size:10px;padding:6px 8px}
+  }
   @media(max-width:360px){
     .tab{font-size:9.5px}
     .tab .ti{width:32px;height:32px;font-size:16px}
