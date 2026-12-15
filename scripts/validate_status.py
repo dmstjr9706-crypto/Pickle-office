@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "status.json"
 
-CHAR_IDS = {"chuchu", "haram", "keyring", "vee", "naver"}
+CHAR_IDS = {"chuchu", "haram", "keyring", "vee", "naver", "muse"}
 MSG_FROM_IDS = CHAR_IDS | {"boss"}          # boss = 이은석 님(대표) 직접 발신
 MSG_TO_IDS = CHAR_IDS | {"boss", "all"}   # boss = 이은석 님에게 보내는 답장(출첵 응답)
 # 2026-12-05: 자리 신설 전에 다른 기기가 쌓아 둔 기록(63개·최대 581자)을 지우지 않도록 상한을 올림
@@ -44,6 +44,10 @@ FORBIDDEN = [
 ]
 
 FORBIDDEN_WORDS = ["주민등록", "계좌번호", "카드번호", "api key", "api_key", "secret", "token"]
+
+# 기계가 만든 소통칸 메시지 id(예: 20261209T042653-0474)는 사람이 쓴 내용이 아니고
+# 전화번호·계좌 패턴과 우연히 닮기만 하므로 개인정보 검사에서 뺀다(2026-12-16).
+SKIP_PII_PATHS = re.compile(r"^\$\.messages\[\d+\]\.id$")
 
 
 def walk(node, path="$"):
@@ -72,8 +76,8 @@ def check_schema(d: dict) -> list[str]:
         errs.append("updated_at 이 ISO 8601 형식이 아님 (예: 2026-11-27T14:30:00+09:00)")
 
     chars = d["characters"]
-    if not isinstance(chars, list) or len(chars) != 5:
-        errs.append("characters 는 5개여야 함 (chuchu·haram·keyring·vee·naver)")
+    if not isinstance(chars, list) or len(chars) != 6:
+        errs.append("characters 는 6개여야 함 (chuchu·haram·keyring·vee·naver·muse)")
     else:
         seen = set()
         for i, c in enumerate(chars):
@@ -81,7 +85,7 @@ def check_schema(d: dict) -> list[str]:
                 if k not in c:
                     errs.append(f"characters[{i}] 에 '{k}' 없음")
             if c.get("id") not in CHAR_IDS:
-                errs.append(f"characters[{i}].id '{c.get('id')}' 는 chuchu/haram/keyring/vee/naver 중 하나여야 함")
+                errs.append(f"characters[{i}].id '{c.get('id')}' 는 chuchu/haram/keyring/vee/naver/muse 중 하나여야 함")
             if c.get("id") in seen:
                 errs.append(f"characters[{i}].id 중복: {c.get('id')}")
             seen.add(c.get("id"))
@@ -143,7 +147,7 @@ def check_schema(d: dict) -> list[str]:
                 if k not in it:
                     errs.append(f"tracks[{i}].items[{j}] 에 '{k}' 없음")
             if it.get("who") and it.get("who") not in CHAR_IDS:
-                errs.append(f"tracks[{i}].items[{j}].who '{it.get('who')}' 는 chuchu/haram/keyring/vee/naver 중 하나여야 함")
+                errs.append(f"tracks[{i}].items[{j}].who '{it.get('who')}' 는 chuchu/haram/keyring/vee/naver/muse 중 하나여야 함")
             if "done" in it and not isinstance(it["done"], bool):
                 errs.append(f"tracks[{i}].items[{j}].done 은 true/false 여야 함")
 
@@ -164,9 +168,9 @@ def check_schema(d: dict) -> list[str]:
                     if k not in m:
                         errs.append(f"messages[{i}] 에 '{k}' 없음")
                 if m.get("from") not in MSG_FROM_IDS:
-                    errs.append(f"messages[{i}].from '{m.get('from')}' 는 chuchu/haram/keyring/vee/naver/boss 중 하나여야 함")
+                    errs.append(f"messages[{i}].from '{m.get('from')}' 는 chuchu/haram/keyring/vee/naver/muse/boss 중 하나여야 함")
                 if m.get("to") not in MSG_TO_IDS:
-                    errs.append(f"messages[{i}].to '{m.get('to')}' 는 chuchu/haram/keyring/vee/naver/boss/all 중 하나여야 함")
+                    errs.append(f"messages[{i}].to '{m.get('to')}' 는 chuchu/haram/keyring/vee/naver/muse/boss/all 중 하나여야 함")
                 try:
                     dt.datetime.fromisoformat(str(m.get("at")))
                 except ValueError:
@@ -253,6 +257,8 @@ def check_privacy(d: dict) -> list[str]:
     d = strip_attachment_data(d)
     errs: list[str] = []
     for path, text in walk(d):
+        if SKIP_PII_PATHS.match(path):
+            continue
         for name, rx in FORBIDDEN:
             for m in rx.finditer(text):
                 snippet = text[max(0, m.start() - 12): m.end() + 12].replace("\n", " ")
