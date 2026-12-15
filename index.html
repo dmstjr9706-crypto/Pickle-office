@@ -154,10 +154,10 @@
   @media(max-width:480px){
     .pill{font-size:9.5px;padding:4px 7px;gap:3px}
     .pill .em{font-size:11px}
-    /* 받는 사람 칩 7개(전체+여섯)와 출첵이 390px 한 줄에 들어가도록 */
-    .ctargets{gap:3px}
-    .ct{font-size:9.5px;padding:4px 5px;letter-spacing:-.05em}
-    .cbell{font-size:9.5px;padding:6px 7px}
+    /* 받는 사람 칩 7개(전체+여섯)가 390px에서 잘리지 않게 두 줄로 흐르게 */
+    .ctargets{gap:3px;flex-wrap:wrap;row-gap:4px;overflow:visible}
+    .ct{font-size:10px;padding:4px 7px;letter-spacing:-.04em}
+    .cbell{font-size:10px;padding:6px 8px}
   }
 
   /* map detail */
