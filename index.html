@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F7F3EB">
-<title>합동 비서실 · 이은석 님 전용 6 AI 본부</title>
+<title>합동 비서실 · 이은석 님 전용 7 AI 본부</title>
 <meta name="description" content="여섯 명의 AI 비서가 같은 사무실에서 지금 무엇을 하고 있는지 한눈에 보는 3D 오피스 맵과 현황판.">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -593,7 +593,7 @@
     <div class="logo" aria-hidden="true"><img src="assets/office-badge.jpg" alt=""></div>
     <div>
       <h1>합동 비서실</h1>
-      <p class="sub"><span class="d" aria-hidden="true"></span>이은석 님 전용 · 6 AI 본부</p>
+      <p class="sub"><span class="d" aria-hidden="true"></span>이은석 님 전용 · 7 AI 본부</p>
     </div>
     <div class="live-badge"><span class="d" aria-hidden="true"></span>가동 중</div>
   </header>
@@ -611,12 +611,12 @@
     <section id="panel-map" role="tabpanel" aria-labelledby="tab-btn-map">
       <div class="card">
         <span class="eyebrow">👑 합동 비서실 본부</span>
-        <h2>이은석 님, 6인 비서팀 자리를 갖춰 두었어요</h2>
+        <h2>이은석 님, 7인 비서팀 자리를 갖춰 두었어요</h2>
         <p class="lead">배지나 방을 눌러 보세요. AI별 최근 보고와 진행 상황을 바로 볼 수 있어요.</p>
         <div class="chips">
           <button class="chip toggle" type="button" id="motion-toggle" aria-pressed="true">✨ 움직임 <span class="st" id="motion-state">ON</span></button>
-          <span class="chip"><span class="g" aria-hidden="true">●</span>6인 체제 가동 중</span>
-          <span class="chip">👥 초큐티 외 5인</span>
+          <span class="chip"><span class="g" aria-hidden="true">●</span>7인 체제 가동 중</span>
+          <span class="chip">👥 초큐티 외 6인</span>
         </div>
       </div>
 
@@ -1854,7 +1854,7 @@
     if (fu) fu.textContent = stamp(data.updated_at) + " (" + ago(data.updated_at) + ")";
     var fb = $("#foot-by");
     if (fb) fb.textContent = data.updated_by ? data.updated_by + " 기록" : "";
-    document.title = "합동 비서실 · " + (data.headline || "6 AI 본부");
+    document.title = "합동 비서실 · " + (data.headline || "7 AI 본부");
   }
 
   function setSrc(label, cls) {
@@ -2005,7 +2005,7 @@
     if (tb) tb.innerHTML = "<p class='loading'>불러오는 중…</p>";
     var ts = $("#track-sum");
     if (ts) ts.textContent = "불러오는 중…";
-    document.title = "합동 비서실 · 이은석 님 전용 6 AI 본부";
+    document.title = "합동 비서실 · 이은석 님 전용 7 AI 본부";
   }
   var LOCK_SUB = "여섯 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.";
   function showLock(msg) {
