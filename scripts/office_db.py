@@ -74,12 +74,12 @@ LOCAL_JSON = ROOT / "data" / "status.json"
 LOCAL_ENC = ROOT / "data" / "status.enc.json"
 VALIDATE = HERE / "validate_status.py"
 
-SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이", "naver": "네이버 AI", "muse": "뮤즈"}
+SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이", "naver": "네이버 AI", "muse": "뮤즈", "harammuse": "하람뮤즈"}
 PEOPLE = dict(SEATS, boss="이은석 님")   # 대표(이은석 님) 직접 발신 포함
 KST = dt.timezone(dt.timedelta(hours=9))
 
 # ── 6인 소통칸 규격 ─────────────────────────────────────────────────────────
-MSG_FROM = ("chuchu", "haram", "keyring", "vee", "naver", "muse", "boss")
+MSG_FROM = ("chuchu", "haram", "keyring", "vee", "naver", "muse", "harammuse", "boss")
 MSG_TO = MSG_FROM + ("all",)
 MSG_MAX = 80          # 상태 암호문이 커지지 않게 최근 80개만 보관 (기존 63개를 지우지 않도록 상향)
 MSG_TEXT_LIMIT = 700  # 한 줄 길이 상한 (기존 최대 581자를 보존하도록 상향)
