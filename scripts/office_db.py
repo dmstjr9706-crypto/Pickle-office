@@ -149,23 +149,33 @@ def die(msg: str, code: int = 1) -> None:
 
 # ── HTTP ────────────────────────────────────────────────────────────────────
 def http(url: str, method: str = "GET", data=None, timeout: int = 30):
+    # urllib가 큰 응답을 중간에 끊는 환경이라 curl로 읽는다
+    import subprocess
     body = None
-    headers = {"Content-Type": "application/json"}
     if data is not None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read().decode("utf-8")
-            return r.status, (json.loads(raw) if raw.strip() else None)
-    except urllib.error.HTTPError as e:
-        raw = e.read().decode("utf-8", "replace")
+    for attempt in range(3):
+        cmd = ["curl", "-sS", "--max-time", str(timeout), "-X", method,
+               "-H", "Content-Type: application/json",
+               "-w", "\n%{http_code}", url]
         try:
-            return e.code, json.loads(raw)
-        except Exception:
-            return e.code, raw
-    except urllib.error.URLError as e:
-        die(f"네트워크 오류: {e.reason}", 2)
+            r = subprocess.run(cmd, input=body, capture_output=True, timeout=timeout + 5)
+        except Exception as e:
+            if attempt == 2:
+                die(f"네트워크 오류: {e}", 2)
+            continue
+        out = r.stdout.decode("utf-8", "replace")
+        raw, _, code_s = out.rpartition("\n")
+        if r.returncode == 0 and code_s.strip().isdigit():
+            code = int(code_s.strip())
+            try:
+                return code, (json.loads(raw) if raw.strip() else None)
+            except Exception:
+                if attempt == 2:
+                    return code, raw
+                continue
+        if attempt == 2:
+            die(f"네트워크 오류: {r.stderr.decode('utf-8','replace')[:200]}", 2)
 
 
 def sign_in(cfg: dict, force: bool = False) -> str:

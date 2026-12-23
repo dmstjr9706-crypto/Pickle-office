@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F7F3EB">
-<title>합동 비서실 · 이은석 님 전용 7 AI 본부</title>
+<title>합동 비서실 · 이은석 님 전용 8 AI 본부</title>
 <meta name="description" content="여섯 명의 AI 비서가 같은 사무실에서 지금 무엇을 하고 있는지 한눈에 보는 3D 오피스 맵과 현황판.">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -593,7 +593,7 @@
     <div class="logo" aria-hidden="true"><img src="assets/office-badge.jpg" alt=""></div>
     <div>
       <h1>합동 비서실</h1>
-      <p class="sub"><span class="d" aria-hidden="true"></span>이은석 님 전용 · 7 AI 본부</p>
+      <p class="sub"><span class="d" aria-hidden="true"></span>이은석 님 전용 · 8 AI 본부</p>
     </div>
     <div class="live-badge"><span class="d" aria-hidden="true"></span>가동 중</div>
   </header>
@@ -611,12 +611,12 @@
     <section id="panel-map" role="tabpanel" aria-labelledby="tab-btn-map">
       <div class="card">
         <span class="eyebrow">👑 합동 비서실 본부</span>
-        <h2>이은석 님, 7인 비서팀 자리를 갖춰 두었어요</h2>
+        <h2>이은석 님, 8인 비서팀 자리를 갖춰 두었어요</h2>
         <p class="lead">배지나 방을 눌러 보세요. AI별 최근 보고와 진행 상황을 바로 볼 수 있어요.</p>
         <div class="chips">
           <button class="chip toggle" type="button" id="motion-toggle" aria-pressed="true">✨ 움직임 <span class="st" id="motion-state">ON</span></button>
-          <span class="chip"><span class="g" aria-hidden="true">●</span>7인 체제 가동 중</span>
-          <span class="chip">👥 초큐티 외 6인</span>
+          <span class="chip"><span class="g" aria-hidden="true">●</span>8인 체제 가동 중</span>
+          <span class="chip">👥 초큐티 외 7인</span>
         </div>
       </div>
 
@@ -628,6 +628,7 @@
           <button class="pill moving" type="button" data-room="keyring" style="left:61%;top:61.5%;animation-delay:-2.1s"><span class="em" aria-hidden="true">🔑</span>키링</button>
           <button class="pill moving" type="button" data-room="vee" style="left:50.5%;top:87%;animation-delay:-2.9s"><span class="em" aria-hidden="true">🐝</span>부이</button>
           <button class="pill moving naver soon" type="button" data-room="naver" style="left:26.5%;top:79.5%;animation-delay:-1.7s"><span class="em nem" aria-hidden="true">N</span>네이버 AI</button>
+          <button class="pill moving naver soon" type="button" data-room="naver2" style="left:15%;top:66%;animation-delay:-2.4s"><span class="em nem" aria-hidden="true">N2</span>네이버 AI2</button>
           <button class="pill moving muse" type="button" data-room="muse" style="left:76%;top:33%;animation-delay:-3.4s"><span class="em mem" aria-hidden="true">M</span>뮤즈</button>
           <button class="pill moving muse" type="button" data-room="harammuse" style="left:82%;top:55%;animation-delay:-0.8s"><span class="em mem" aria-hidden="true">H</span>하람뮤즈</button>
           <button class="pill" type="button" data-room="meeting" style="left:15%;top:40%"><span class="em" aria-hidden="true">🏛️</span>대회의실</button>
@@ -657,6 +658,7 @@
           <button type="button" class="cf" data-f="keyring" aria-pressed="false">키링 <b>0</b></button>
           <button type="button" class="cf" data-f="vee" aria-pressed="false">부이 <b>0</b></button>
           <button type="button" class="cf" data-f="naver" aria-pressed="false">네이버 <b>0</b></button>
+          <button type="button" class="cf" data-f="naver2" aria-pressed="false">네이버2 <b>0</b></button>
           <button type="button" class="cf" data-f="muse" aria-pressed="false">뮤즈 <b>0</b></button>
           <button type="button" class="cf" data-f="boss" aria-pressed="false">나 <b>0</b></button>
         </div>
@@ -680,6 +682,7 @@
               <button type="button" class="ct" data-t="keyring" aria-pressed="false">키링</button>
               <button type="button" class="ct" data-t="vee" aria-pressed="false">부이</button>
               <button type="button" class="ct" data-t="naver" aria-pressed="false">네이버</button>
+              <button type="button" class="ct" data-t="naver2" aria-pressed="false">네이버2</button>
               <button type="button" class="ct" data-t="muse" aria-pressed="false">뮤즈</button>
             </div>
             <button type="button" class="cbell" id="chat-check" title="여섯 식구에게 현황 한 줄을 요청">🔔 출첵</button>
@@ -1117,9 +1120,9 @@
   }
 
   /* ---------- 소통칸 (메신저) ---------- */
-  var CHAT_NAMES = { chuchu: "초큐티", haram: "하람 비서", keyring: "키링", vee: "부이", naver: "네이버 AI", muse: "뮤즈", harammuse: "하람뮤즈", boss: "이은석", all: "전체" };
-  var CHAT_EMOJI = { chuchu: "🎯", haram: "🐰", keyring: "🔑", vee: "🐝", naver: "N", muse: "M", harammuse: "H", boss: "👑", all: "★" };
-  var CHAT_TINT = { chuchu: "#FDEDE3", haram: "#FDF3DE", keyring: "#F3EEE4", vee: "#FDF6DA", naver: "#EAFBF1", muse: "#F2ECFF", harammuse: "#E6F7FF", boss: "#FDEAEC", all: "#F1E9DC" };
+  var CHAT_NAMES = { chuchu: "초큐티", haram: "하람 비서", keyring: "키링", vee: "부이", naver: "네이버 AI", naver2: "네이버 AI2", muse: "뮤즈", harammuse: "하람뮤즈", boss: "이은석", all: "전체" };
+  var CHAT_EMOJI = { chuchu: "🎯", haram: "🐰", keyring: "🔑", vee: "🐝", naver: "N", naver2: "N2", muse: "M", harammuse: "H", boss: "👑", all: "★" };
+  var CHAT_TINT = { chuchu: "#FDEDE3", haram: "#FDF3DE", keyring: "#F3EEE4", vee: "#FDF6DA", naver: "#EAFBF1", naver2: "#E2F7E8", muse: "#F2ECFF", harammuse: "#E6F7FF", boss: "#FDEAEC", all: "#F1E9DC" };
   var chatFilter = "all";
   var chatTo = "all";
   var chatNode = {};          /* DB office/chat 원본(암호문) */
@@ -1854,7 +1857,7 @@
     if (fu) fu.textContent = stamp(data.updated_at) + " (" + ago(data.updated_at) + ")";
     var fb = $("#foot-by");
     if (fb) fb.textContent = data.updated_by ? data.updated_by + " 기록" : "";
-    document.title = "합동 비서실 · " + (data.headline || "7 AI 본부");
+    document.title = "합동 비서실 · " + (data.headline || "8 AI 본부");
   }
 
   function setSrc(label, cls) {
@@ -2005,7 +2008,7 @@
     if (tb) tb.innerHTML = "<p class='loading'>불러오는 중…</p>";
     var ts = $("#track-sum");
     if (ts) ts.textContent = "불러오는 중…";
-    document.title = "합동 비서실 · 이은석 님 전용 7 AI 본부";
+    document.title = "합동 비서실 · 이은석 님 전용 8 AI 본부";
   }
   var LOCK_SUB = "여섯 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.";
   function showLock(msg) {
