@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "status.json"
 
-CHAR_IDS = {"chuchu","haram","keyring","vee","naver","muse","harammuse"}
+CHAR_IDS = {"chuchu","haram","keyring","vee","naver","naver2","muse","harammuse"}
 MSG_FROM_IDS = CHAR_IDS | {"boss"}          # boss = 이은석 님(대표) 직접 발신
 MSG_TO_IDS = CHAR_IDS | {"boss", "all"}   # boss = 이은석 님에게 보내는 답장(출첵 응답)
 # 2026-12-05: 자리 신설 전에 다른 기기가 쌓아 둔 기록(63개·최대 581자)을 지우지 않도록 상한을 올림
@@ -76,8 +76,8 @@ def check_schema(d: dict) -> list[str]:
         errs.append("updated_at 이 ISO 8601 형식이 아님 (예: 2026-11-27T14:30:00+09:00)")
 
     chars = d["characters"]
-    if not isinstance(chars, list) or len(chars) != 7:
-        errs.append("characters 는 7개여야 함")
+    if not isinstance(chars, list) or len(chars) != 8:
+        errs.append("characters 는 8개여야 함")
     else:
         seen = set()
         for i, c in enumerate(chars):
@@ -85,7 +85,7 @@ def check_schema(d: dict) -> list[str]:
                 if k not in c:
                     errs.append(f"characters[{i}] 에 '{k}' 없음")
             if c.get("id") not in CHAR_IDS:
-                errs.append(f"characters[{i}].id '{c.get('id')}' 는 chuchu/haram/keyring/vee/naver/muse/harammuse 중 하나여야 함")
+                errs.append(f"characters[{i}].id '{c.get('id')}' 는 chuchu/haram/keyring/vee/naver/naver2/muse/harammuse 중 하나여야 함")
             if c.get("id") in seen:
                 errs.append(f"characters[{i}].id 중복: {c.get('id')}")
             seen.add(c.get("id"))
@@ -147,7 +147,7 @@ def check_schema(d: dict) -> list[str]:
                 if k not in it:
                     errs.append(f"tracks[{i}].items[{j}] 에 '{k}' 없음")
             if it.get("who") and it.get("who") not in CHAR_IDS:
-                errs.append(f"tracks[{i}].items[{j}].who '{it.get('who')}' 는 chuchu/haram/keyring/vee/naver/muse/harammuse 중 하나여야 함")
+                errs.append(f"tracks[{i}].items[{j}].who '{it.get('who')}' 는 chuchu/haram/keyring/vee/naver/naver2/muse/harammuse 중 하나여야 함")
             if "done" in it and not isinstance(it["done"], bool):
                 errs.append(f"tracks[{i}].items[{j}].done 은 true/false 여야 함")
 
@@ -168,9 +168,9 @@ def check_schema(d: dict) -> list[str]:
                     if k not in m:
                         errs.append(f"messages[{i}] 에 '{k}' 없음")
                 if m.get("from") not in MSG_FROM_IDS:
-                    errs.append(f"messages[{i}].from '{m.get('from')}' 는 chuchu/haram/keyring/vee/naver/muse/boss 중 하나여야 함")
+                    errs.append(f"messages[{i}].from '{m.get('from')}' 는 chuchu/haram/keyring/vee/naver/naver2/muse/harammuse/boss 중 하나여야 함")
                 if m.get("to") not in MSG_TO_IDS:
-                    errs.append(f"messages[{i}].to '{m.get('to')}' 는 chuchu/haram/keyring/vee/naver/muse/boss/all 중 하나여야 함")
+                    errs.append(f"messages[{i}].to '{m.get('to')}' 는 chuchu/haram/keyring/vee/naver/naver2/muse/harammuse/boss/all 중 하나여야 함")
                 try:
                     dt.datetime.fromisoformat(str(m.get("at")))
                 except ValueError:

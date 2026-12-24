@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """합동 비서실 실시간 DB 동기화 (Firebase Realtime Database)
 
-여섯 곳(초큐티·하람 비서·키링·부이·네이버 AI·뮤즈)이 **같은 현황판을 직접** 갱신한다.
+여덟 곳(초큐티·하람 비서·키링·부이·네이버 AI·네이버 AI2·뮤즈·하람뮤즈)이 **같은 현황판을 직접** 갱신한다.
 
 - DB에는 **암호문만** 오간다. `data/status.enc.json`과 똑같은 형식
   (PBKDF2-HMAC-SHA256 60만 회 → AES-256-GCM). 비밀번호 없이는 못 읽는다.
@@ -27,7 +27,7 @@
     python3 scripts/office_db.py presence chuchu
     python3 scripts/office_db.py timeline 18:00 --done true
 
-    # 6인 소통칸 (암호문 안 messages 배열, 최근 80개 유지)
+    # 8인 소통칸 (암호문 안 messages 배열, 최근 80개 유지)
     python3 scripts/office_db.py msg --from chuchu --to all --text "18시 6편 공개 확인 부탁해요"
     python3 scripts/office_db.py msg --from keyring --to chuchu --text "07:30 보고 완료"
     python3 scripts/office_db.py msg --from chuchu --to boss --text "완료" --file 결과.png
@@ -74,12 +74,12 @@ LOCAL_JSON = ROOT / "data" / "status.json"
 LOCAL_ENC = ROOT / "data" / "status.enc.json"
 VALIDATE = HERE / "validate_status.py"
 
-SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이", "naver": "네이버 AI", "muse": "뮤즈", "harammuse": "하람뮤즈"}
+SEATS = {"chuchu": "초큐티", "haram": "하람 비서", "keyring": "키링", "vee": "브이", "naver": "네이버 AI", "naver2": "네이버 AI2", "muse": "뮤즈", "harammuse": "하람뮤즈"}
 PEOPLE = dict(SEATS, boss="이은석 님")   # 대표(이은석 님) 직접 발신 포함
 KST = dt.timezone(dt.timedelta(hours=9))
 
-# ── 6인 소통칸 규격 ─────────────────────────────────────────────────────────
-MSG_FROM = ("chuchu", "haram", "keyring", "vee", "naver", "muse", "harammuse", "boss")
+# ── 8인 소통칸 규격 ─────────────────────────────────────────────────────────
+MSG_FROM = ("chuchu", "haram", "keyring", "vee", "naver", "naver2", "muse", "harammuse", "boss")
 MSG_TO = MSG_FROM + ("all",)
 MSG_MAX = 80          # 상태 암호문이 커지지 않게 최근 80개만 보관 (기존 63개를 지우지 않도록 상향)
 MSG_TEXT_LIMIT = 700  # 한 줄 길이 상한 (기존 최대 581자를 보존하도록 상향)
@@ -157,7 +157,12 @@ def http(url: str, method: str = "GET", data=None, timeout: int = 30):
     for attempt in range(3):
         cmd = ["curl", "-sS", "--max-time", str(timeout), "-X", method,
                "-H", "Content-Type: application/json",
-               "-w", "\n%{http_code}", url]
+               "-w", "\n%{http_code}"]
+        if body is not None:
+            # curl은 -X 만으로는 stdin 본문을 보내지 않는다(-d/--data-binary 필요).
+            # 12-23 curl 전환 때 빠져서 PUT/POST가 400 "No data supplied."로 실패하던 것 수정(12-24).
+            cmd += ["--data-binary", "@-"]
+        cmd.append(url)
         try:
             r = subprocess.run(cmd, input=body, capture_output=True, timeout=timeout + 5)
         except Exception as e:
@@ -788,7 +793,7 @@ def main() -> int:
     p.add_argument("--by", default="초큐티")
     p.set_defaults(func=cmd_timeline)
 
-    p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (6인 공용)")
+    p = sub.add_parser("msg", help="소통칸에 한 줄 남기기 (8인 공용)")
     p.add_argument("--from", dest="sender", required=True, choices=list(MSG_FROM), help="보내는 자리")
     p.add_argument("--to", default="all", choices=list(MSG_TO), help="받는 자리 또는 all(전체)")
     p.add_argument("--text", default="", help="한 줄 내용 (최대 700자, 첨부만 보낼 땐 생략)")
