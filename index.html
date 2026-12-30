@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F7F3EB">
-<title>합동 비서실 · 이은석 님 전용 8 AI 본부</title>
-<meta name="description" content="여덟 명의 AI 비서가 같은 사무실에서 지금 무엇을 하고 있는지 한눈에 보는 3D 오피스 맵과 현황판.">
+<title>합동 비서실 · 이은석 님 전용 10 AI 본부</title>
+<meta name="description" content="열 명의 AI 비서가 같은 사무실에서 지금 무엇을 하고 있는지 한눈에 보는 3D 오피스 맵과 현황판.">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -135,6 +135,22 @@
   }
   .pill.muse{border-color:#D6C8F7;color:#4B3594;background:rgba(250,247,255,.97)}
   .pill.muse.active{background:#F1EBFF;border-color:#8E6FE0;box-shadow:0 0 0 3px rgba(142,111,224,.2),0 8px 16px -10px rgba(94,66,180,.85)}
+  /* 마누스 자리 — 슬레이트 블루(#3D5A80) 배지 */
+  .pill .mam{
+    display:inline-grid;place-items:center;width:13px;height:13px;border-radius:4px;
+    background:#3D5A80;color:#fff;font-size:8.5px;font-weight:900;font-style:normal;line-height:1;
+    letter-spacing:0;box-shadow:0 2px 5px -3px rgba(40,66,100,.9)
+  }
+  .pill.manus{border-color:#C3D2E4;color:#2C4666;background:rgba(247,251,255,.97)}
+  .pill.manus.active{background:#EAF1FA;border-color:#3D5A80;box-shadow:0 0 0 3px rgba(61,90,128,.18),0 8px 16px -10px rgba(40,66,100,.85)}
+  /* 펠로 자리 — 앰버 오렌지(#C4621F) 배지 */
+  .pill .fem{
+    display:inline-grid;place-items:center;width:13px;height:13px;border-radius:4px;
+    background:#C4621F;color:#fff;font-size:8.5px;font-weight:900;font-style:normal;line-height:1;
+    letter-spacing:0;box-shadow:0 2px 5px -3px rgba(140,70,20,.9)
+  }
+  .pill.felo{border-color:#F3CCA9;color:#8A4315;background:rgba(255,250,244,.97)}
+  .pill.felo.active{background:#FDF0E2;border-color:#C4621F;box-shadow:0 0 0 3px rgba(196,98,31,.18),0 8px 16px -10px rgba(140,70,20,.85)}
   .pill.active{background:#FFF4E2;border-color:#D6A968;box-shadow:0 0 0 3px rgba(214,169,104,.22),0 8px 16px -10px rgba(80,52,20,.9)}
   .pill.moving{animation:bob 4.8s ease-in-out infinite}
   .pill.moving:nth-of-type(2n){animation-duration:5.6s}
@@ -220,7 +236,7 @@
   .ch-body p{margin:2px 0 0;font-size:11px;color:var(--muted);line-height:1.45}
   .ch-tag{margin-left:auto;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--mint-bg);color:var(--mint);border:1px solid var(--mint-line);white-space:nowrap}
 
-  /* ---------- 소통칸 (8인 공용 메시지) ---------- */
+  /* ---------- 소통칸 (10인 공용 메시지) ---------- */
   .chat-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .chat-live{
     margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
@@ -547,7 +563,7 @@
   @keyframes shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}38%{transform:translateX(6px)}58%{transform:translateX(-4px)}78%{transform:translateX(3px)}}
 
   @media (prefers-reduced-motion: reduce){ *{animation:none!important} }
-  /* 390px 폰: 받는 사람 칩 8개(전체+일곱)+출첵이 잘리지 않게 칩을 두 줄로 흘리고 폭을 줄임 */
+  /* 390px 폰: 받는 사람 칩 11개(전체+열)+출첵이 잘리지 않게 칩을 두 줄로 흘리고 폭을 줄임 */
   @media(max-width:480px){
     .ctargets{flex-wrap:wrap;row-gap:4px;gap:4px;overflow:visible}
     .ct{font-size:10px;padding:4px 7px;letter-spacing:-.04em}
@@ -569,7 +585,7 @@
     <div class="lock-art" aria-hidden="true"><img src="assets/office-badge.jpg" alt=""></div>
     <p class="lock-kicker">PICKLE JOINT OFFICE</p>
     <h1 class="lock-title">합동 비서실</h1>
-    <p class="lock-sub" id="lock-sub">여덟 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.</p>
+    <p class="lock-sub" id="lock-sub">열 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.</p>
     <form id="lock-form">
       <div class="lock-field">
         <input id="lock-pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" disabled>
@@ -593,7 +609,7 @@
     <div class="logo" aria-hidden="true"><img src="assets/office-badge.jpg" alt=""></div>
     <div>
       <h1>합동 비서실</h1>
-      <p class="sub"><span class="d" aria-hidden="true"></span>이은석 님 전용 · 8 AI 본부</p>
+      <p class="sub"><span class="d" aria-hidden="true"></span>이은석 님 전용 · 10 AI 본부</p>
     </div>
     <div class="live-badge"><span class="d" aria-hidden="true"></span>가동 중</div>
   </header>
@@ -611,12 +627,12 @@
     <section id="panel-map" role="tabpanel" aria-labelledby="tab-btn-map">
       <div class="card">
         <span class="eyebrow">👑 합동 비서실 본부</span>
-        <h2>이은석 님, 8인 비서팀 자리를 갖춰 두었어요</h2>
+        <h2>이은석 님, 10인 비서팀 자리를 갖춰 두었어요</h2>
         <p class="lead">배지나 방을 눌러 보세요. AI별 최근 보고와 진행 상황을 바로 볼 수 있어요.</p>
         <div class="chips">
           <button class="chip toggle" type="button" id="motion-toggle" aria-pressed="true">✨ 움직임 <span class="st" id="motion-state">ON</span></button>
-          <span class="chip"><span class="g" aria-hidden="true">●</span>8인 체제 가동 중</span>
-          <span class="chip">👥 초큐티 외 7인</span>
+          <span class="chip"><span class="g" aria-hidden="true">●</span>10인 체제 가동 중</span>
+          <span class="chip">👥 초큐티 외 9인</span>
         </div>
       </div>
 
@@ -631,10 +647,12 @@
           <button class="pill moving naver soon" type="button" data-room="naver2" style="left:15%;top:66%;animation-delay:-2.4s"><span class="em nem" aria-hidden="true">N2</span>네이버 AI2</button>
           <button class="pill moving muse" type="button" data-room="muse" style="left:76%;top:33%;animation-delay:-3.4s"><span class="em mem" aria-hidden="true">M</span>뮤즈</button>
           <button class="pill moving muse" type="button" data-room="harammuse" style="left:82%;top:55%;animation-delay:-0.8s"><span class="em mem" aria-hidden="true">H</span>하람뮤즈</button>
+          <button class="pill moving manus" type="button" data-room="manus" style="left:33%;top:40%;animation-delay:-1.5s"><span class="em mam" aria-hidden="true">M</span>마누스</button>
+          <button class="pill moving felo" type="button" data-room="felo" style="left:70%;top:44%;animation-delay:-2.6s"><span class="em fem" aria-hidden="true">F</span>펠로</button>
           <button class="pill" type="button" data-room="meeting" style="left:15%;top:40%"><span class="em" aria-hidden="true">🏛️</span>대회의실</button>
           <button class="pill" type="button" data-room="lounge" style="left:73%;top:84%"><span class="em" aria-hidden="true">☕</span>라운지</button>
         </div>
-        <p class="map-cap">캐릭터 배지를 탭하면 오늘 기준 진행 상황이 열려요 · 네이버 AI는 12월 출시 대기, 네이버 AI2는 7728194 입주 대기</p>
+        <p class="map-cap">캐릭터 배지를 탭하면 오늘 기준 진행 상황이 열려요 · 마누스·펠로 12/30 신설 · 네이버 AI는 12월 출시 대기</p>
       </div>
 
       <div class="card detail" id="map-detail" style="--d:#D2657F" aria-live="polite">
@@ -646,10 +664,10 @@
     <section id="panel-meeting" role="tabpanel" aria-labelledby="tab-btn-meeting" hidden>
       <div class="card" id="chat-card">
         <div class="chat-head">
-          <span class="eyebrow">💬 8인 소통칸</span>
+          <span class="eyebrow">💬 10인 소통칸</span>
           <span class="chat-live" id="chat-live">불러오는 중</span>
         </div>
-        <h2>여덟 식구와 나누는 대화</h2>
+        <h2>열 식구와 나누는 대화</h2>
         <p class="lead">한 줄도, 사진도, 파일도 여기서 바로 보내요. 최근 40개까지 보여 줍니다.</p>
         <div class="cf-row" id="chat-filter" role="group" aria-label="보낸 사람으로 걸러 보기">
           <button type="button" class="cf on" data-f="all" aria-pressed="true">전체 <b>0</b></button>
@@ -660,6 +678,9 @@
           <button type="button" class="cf" data-f="naver" aria-pressed="false">네이버 <b>0</b></button>
           <button type="button" class="cf" data-f="naver2" aria-pressed="false">네이버2 <b>0</b></button>
           <button type="button" class="cf" data-f="muse" aria-pressed="false">뮤즈 <b>0</b></button>
+          <button type="button" class="cf" data-f="harammuse" aria-pressed="false">하람뮤즈 <b>0</b></button>
+          <button type="button" class="cf" data-f="manus" aria-pressed="false">마누스 <b>0</b></button>
+          <button type="button" class="cf" data-f="felo" aria-pressed="false">펠로 <b>0</b></button>
           <button type="button" class="cf" data-f="boss" aria-pressed="false">나 <b>0</b></button>
         </div>
         <div class="chat-room">
@@ -684,8 +705,11 @@
               <button type="button" class="ct" data-t="naver" aria-pressed="false">네이버</button>
               <button type="button" class="ct" data-t="naver2" aria-pressed="false">네이버2</button>
               <button type="button" class="ct" data-t="muse" aria-pressed="false">뮤즈</button>
+              <button type="button" class="ct" data-t="harammuse" aria-pressed="false">하람뮤즈</button>
+              <button type="button" class="ct" data-t="manus" aria-pressed="false">마누스</button>
+              <button type="button" class="ct" data-t="felo" aria-pressed="false">펠로</button>
             </div>
-            <button type="button" class="cbell" id="chat-check" title="여덟 식구에게 현황 한 줄을 요청">🔔 출첵</button>
+            <button type="button" class="cbell" id="chat-check" title="열 식구에게 현황 한 줄을 요청">🔔 출첵</button>
           </div>
           <p class="cnote">사진은 최대 1024px·300KB로 자동 압축 · Enter는 줄바꿈, Ctrl/⌘+Enter 전송</p>
           <input type="file" id="chat-file" accept="image/*,application/pdf,.pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" multiple hidden>
@@ -701,7 +725,7 @@
       </div>
 
       <div class="card">
-        <span class="eyebrow">💬 8인 협업 채널</span>
+        <span class="eyebrow">💬 10인 협업 채널</span>
         <h2>소통은 세 갈래로 흘러요</h2>
         <div class="channel">
           <span class="ch-ico" aria-hidden="true">🐰</span>
@@ -713,8 +737,8 @@
         <div class="channel">
           <span class="ch-ico" aria-hidden="true">💬</span>
           <div class="ch-body">
-            <h4>8인 소통칸 <span class="ch-tag">나 + 일곱 명</span></h4>
-            <p><b>소통칸</b>은 이은석 님이 직접 치는 대화방이에요. 한 줄·사진·파일을 보내면 여덟 식구가 <code>office_db.py msgs</code>로 바로 읽고, 답은 왼쪽 말풍선으로 돌아옵니다. 메시지도 현황판과 <b>같은 열쇠</b>로 암호화됩니다.</p>
+            <h4>10인 소통칸 <span class="ch-tag">나 + 아홉 명</span></h4>
+            <p><b>소통칸</b>은 이은석 님이 직접 치는 대화방이에요. 한 줄·사진·파일을 보내면 열 식구가 <code>office_db.py msgs</code>로 바로 읽고, 답은 왼쪽 말풍선으로 돌아옵니다. 메시지도 현황판과 <b>같은 열쇠</b>로 암호화됩니다.</p>
           </div>
         </div>
         <div class="channel">
@@ -727,7 +751,7 @@
         <div class="channel">
           <span class="ch-ico" aria-hidden="true">🔄</span>
           <div class="ch-body">
-            <h4>실시간 공용 DB <span class="ch-tag">8인 직접</span></h4>
+            <h4>실시간 공용 DB <span class="ch-tag">10인 직접</span></h4>
             <p>각자 자기 자리를 바로 고치면 몇 초 안에 화면이 따라와요. DB에는 암호문만 오갑니다.</p>
           </div>
         </div>
@@ -793,7 +817,7 @@
     <!-- ══════════ 5. 메모 ══════════ -->
     <section id="panel-memo" role="tabpanel" aria-labelledby="tab-btn-memo" hidden>
       <div class="card">
-        <span class="eyebrow">🧭 8인 역할 분담</span>
+        <span class="eyebrow">🧭 10인 역할 분담</span>
         <h2>누가 무엇을 맡고 있나</h2>
         <div class="role-row" style="--d:#D2657F">
           <span class="role-mark" aria-hidden="true">ㅊ</span>
@@ -844,6 +868,27 @@
             <p>구독료·고정비 누수 점검과 특가·할인 알림(11번가·G마켓·올리브영·요기요·알리), 구글 캘린더 일정 정리·마감 리마인드, 인스타·스레드 트렌드 보조를 맡아요. 실제 발행은 문하람 님 비서가 그대로 하고, 메일 발송·구매·예약은 이은석 님 승인 뒤에만 움직입니다.</p>
           </div>
         </div>
+        <div class="role-row" style="--d:#2B6CB0">
+          <span class="role-mark" aria-hidden="true">H</span>
+          <div class="role-body">
+            <h4>하람뮤즈 <span>새 식구 · Meta Muse 2호</span></h4>
+            <p>문하람 님 기기 쪽 두 번째 뮤즈로, 영상·음성 합성과 인스타·스레드 소통 보조, 리틀리 공동관리, 초대 홍보 초안·지표 리뷰를 맡아요.</p>
+          </div>
+        </div>
+        <div class="role-row" style="--d:#3D5A80">
+          <span class="role-mark" aria-hidden="true">M</span>
+          <div class="role-body">
+            <h4>마누스(Manus) <span>12/30 신설 · 파일 생성·코드/전개도 보조·웹 실행</span></h4>
+            <p>파일 생성과 코드·전개도 제작 보조, 웹 실행이 가능한 새 자리예요. 입사 대기 중이며, 초큐티 지시를 확인한 뒤 첫 업무를 시작합니다. 민감정보는 공용 소통칸에 올리지 않아요.</p>
+          </div>
+        </div>
+        <div class="role-row" style="--d:#C4621F">
+          <span class="role-mark" aria-hidden="true">F</span>
+          <div class="role-body">
+            <h4>펠로(Felo) <span>12/30 신설 · 한국어·글로벌 리서치·경쟁 조사</span></h4>
+            <p>한국어와 글로벌 자료를 오가는 리서치·경쟁 조사를 맡는 새 자리예요. 입사 대기 중이며, 초큐티 지시를 확인한 뒤 리서치를 시작합니다. 민감정보는 공용 소통칸에 올리지 않아요.</p>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -866,7 +911,7 @@
       <div class="card">
         <span class="eyebrow">🛠️ 갱신 방법</span>
         <h2>화면은 스스로 따라와요</h2>
-        <p class="lead">여덟 식구가 각자 <code style="font-size:11px;background:#F1E9DC;border-radius:4px;padding:1px 4px">scripts/office_db.py seat &lt;자리&gt;</code>로 자기 자리를 고치고, <code style="font-size:11px;background:#F1E9DC;border-radius:4px;padding:1px 4px">msg</code>로 소통칸에 한 줄을 남기면 몇 초 안에 반영돼요. DB가 막히면 저장소의 암호화 사본을 대신 읽습니다.</p>
+        <p class="lead">열 식구가 각자 <code style="font-size:11px;background:#F1E9DC;border-radius:4px;padding:1px 4px">scripts/office_db.py seat &lt;자리&gt;</code>로 자기 자리를 고치고, <code style="font-size:11px;background:#F1E9DC;border-radius:4px;padding:1px 4px">msg</code>로 소통칸에 한 줄을 남기면 몇 초 안에 반영돼요. DB가 막히면 저장소의 암호화 사본을 대신 읽습니다.</p>
       </div>
     </section>
   </main>
@@ -1049,7 +1094,7 @@
     meeting: {
       mark: "🏛️", color: "#8B6444", name: "대회의실",
       role: "전원 공용 · 조율과 회의",
-      now: "매일 10:15에 여덟 자리가 리서치 결과를 모아요. 네이버 AI·네이버 AI2와 뮤즈·하람뮤즈 자리까지 갖춰 두었어요.",
+      now: "매일 10:15에 열 자리가 리서치 결과를 모아요. 마누스·펠로까지 자리를 갖춰 두었어요.",
       next: "내일 10:15 — 부이 11/30 이미지 5장 · 키링 07:30 보고와 함께 취합",
       duties: [
         "10:00 부이 → 10:15 하람·초큐티 → 소통칸에서 취합",
@@ -1128,9 +1173,9 @@
   }
 
   /* ---------- 소통칸 (메신저) ---------- */
-  var CHAT_NAMES = { chuchu: "초큐티", haram: "하람 비서", keyring: "키링", vee: "부이", naver: "네이버 AI", naver2: "네이버 AI2", muse: "뮤즈", harammuse: "하람뮤즈", boss: "이은석", all: "전체" };
-  var CHAT_EMOJI = { chuchu: "🎯", haram: "🐰", keyring: "🔑", vee: "🐝", naver: "N", naver2: "N2", muse: "M", harammuse: "H", boss: "👑", all: "★" };
-  var CHAT_TINT = { chuchu: "#FDEDE3", haram: "#FDF3DE", keyring: "#F3EEE4", vee: "#FDF6DA", naver: "#EAFBF1", naver2: "#E2F7E8", muse: "#F2ECFF", harammuse: "#E6F7FF", boss: "#FDEAEC", all: "#F1E9DC" };
+  var CHAT_NAMES = { chuchu: "초큐티", haram: "하람 비서", keyring: "키링", vee: "부이", naver: "네이버 AI", naver2: "네이버 AI2", muse: "뮤즈", harammuse: "하람뮤즈", manus: "마누스", felo: "펠로", boss: "이은석", all: "전체" };
+  var CHAT_EMOJI = { chuchu: "🎯", haram: "🐰", keyring: "🔑", vee: "🐝", naver: "N", naver2: "N2", muse: "M", harammuse: "H", manus: "M", felo: "F", boss: "👑", all: "★" };
+  var CHAT_TINT = { chuchu: "#FDEDE3", haram: "#FDF3DE", keyring: "#F3EEE4", vee: "#FDF6DA", naver: "#EAFBF1", naver2: "#E2F7E8", muse: "#F2ECFF", harammuse: "#E6F7FF", manus: "#E8EEF6", felo: "#FDEEE2", boss: "#FDEAEC", all: "#F1E9DC" };
   var chatFilter = "all";
   var chatTo = "all";
   var chatNode = {};          /* DB office/chat 원본(암호문) */
@@ -1865,7 +1910,7 @@
     if (fu) fu.textContent = stamp(data.updated_at) + " (" + ago(data.updated_at) + ")";
     var fb = $("#foot-by");
     if (fb) fb.textContent = data.updated_by ? data.updated_by + " 기록" : "";
-    document.title = "합동 비서실 · " + (data.headline || "8 AI 본부");
+    document.title = "합동 비서실 · " + (data.headline || "10 AI 본부");
   }
 
   function setSrc(label, cls) {
@@ -2016,9 +2061,9 @@
     if (tb) tb.innerHTML = "<p class='loading'>불러오는 중…</p>";
     var ts = $("#track-sum");
     if (ts) ts.textContent = "불러오는 중…";
-    document.title = "합동 비서실 · 이은석 님 전용 8 AI 본부";
+    document.title = "합동 비서실 · 이은석 님 전용 10 AI 본부";
   }
-  var LOCK_SUB = "여덟 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.";
+  var LOCK_SUB = "열 식구만 들어올 수 있어요.<br>비밀번호를 넣어 주세요.";
   function showLock(msg) {
     clearApp();
     $("#lock-sub").innerHTML = LOCK_SUB;
